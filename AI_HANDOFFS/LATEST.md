@@ -1,6 +1,8 @@
 # LATEST
 
-**NEWEST: [v106 online bottles in Units Sold, Nov 24 2026](2026-11-24-v106-online-units.md)** (Units Sold now counts bottles mailed from the garage; restock pace stays show-only)
+**NEWEST: [v107 three shows that did not take place, Nov 16 phone order, Nov 30 2026](2026-11-30-v107-nov30-fixes.md)** (Sip & Sleigh Carol Stream Nov 7, Holly Jolly Nov 14, Sip & Sleigh North Aurora Nov 20 filed as Passed / Not Doing; 1 x C5-L phone order Nov 16, $30 in, $6.46 postage, garage C5-L −1)
+
+**Previous: [v106 online bottles in Units Sold, Nov 24 2026](2026-11-24-v106-online-units.md)** (Units Sold now counts bottles mailed from the garage; restock pace stays show-only)
 
 **Previous: [v105 Bridal Expo moved to Jan 24, Nov 11 2026](2026-11-11-v105-bridal-expo-date.md)** (Ten Hotel Bridal Expo Sun Jan 17 2027 → Sun Jan 24 2027; $178 booth untouched)
 

@@ -553,7 +553,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v106';
+const APP_VERSION='v107';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -3020,6 +3020,24 @@ function applyOneTimeUpdates(d){
   if(!d._applied['rustic_fox_sets_v104']){
     try{ if(rusticFoxSetsV103(d).done)d._applied['rustic_fox_sets_v104']=true; }
     catch(e){ console.error('rustic_fox_sets_v104',e); }
+  }
+
+  // v107 (Froggy, Nov 30): two fixes from the Nov 30 audit.
+  // 1) Three November shows did not take place: Sip & Sleigh Carol Stream
+  //    (Nov 7), Holly Jolly (Nov 14), Sip & Sleigh North Aurora (Nov 20). They
+  //    sat as planned with the date gone by, so the app called them Missed.
+  //    They are filed as Passed / Not Doing with his reason. Money already paid
+  //    on a booth stays in the books. Stamped on the show (v107) and checked
+  //    every load, so a show restored from a seed is filed again; one he
+  //    restores by hand afterwards is left alone.
+  // 2) Phone order the week of Nov 16: 1 x C5 Large mailed to a buyer in New
+  //    York, $30 with shipping included, $6.46 postage paid. Comes off the
+  //    garage, so it runs once under the marker. Skipped if the same sale is
+  //    already on the list. No buyer name in this public file.
+  try{ novShowsNotHeldV107(d); }catch(e){ console.error('nov_shows_not_held_v107',e); }
+  if(!d._applied['nov16_phone_sale_v107']){
+    try{ nov16PhoneSaleV107(d); d._applied['nov16_phone_sale_v107']=true; }
+    catch(e){ console.error('nov16_phone_sale_v107',e); }
   }
 
   // Supplier debt is a list of invoices. This is shape driven and idempotent,
@@ -7918,6 +7936,45 @@ function julyWebOrdersV102(d){
       note:'bestsolutionpolish.com order (Formspree email). $'+o.amount+', free shipping to the buyer. Postage you paid not entered yet: tap ✏️ to add it. Garage not changed (already counted out by the Sep/Oct recounts).'});
     out.push(o.id);
   });
+  return out;
+}
+// v107: see the v107 note in applyOneTimeUpdates.
+const NOV_NOT_HELD_V107=[
+  {date:'2026-11-07',re:/sip\s*(&|and|n)?\s*sle?i?g?h|sip.*sleigh/i,place:/carol\s*stream/i},
+  {date:'2026-11-14',re:/holly\s*jolly/i,place:null},
+  {date:'2026-11-20',re:/sip\s*(&|and|n)?\s*sle?i?g?h|sip.*sleigh/i,place:/north\s*aurora/i}
+];
+function novShowsNotHeldV107(d){
+  const out=[];
+  NOV_NOT_HELD_V107.forEach(t=>{
+    const hay=x=>[x.name,x.location,x.venue,x.address].filter(Boolean).join(' ');
+    const L=(d.shows||[]).filter(x=>x&&x.startDate===t.date&&t.re.test(hay(x))&&(!t.place||t.place.test(hay(x))));
+    L.forEach(sh=>{
+      if(sh.v107||sh.passed===true)return;                          // already filed, or he filed it himself
+      if(sh.status==='completed'||sh.status==='active')return;      // a worked show is never touched
+      if((sh.days||[]).some(dy=>dy&&(dy.morningCount||dy.eveningCount)))return; // counts on it: leave it for him
+      sh.passed=true; sh.passedReason='Did not take place (Froggy, Nov 30).'; sh.passedRevisit='';
+      sh.passedAt=new Date().toISOString(); sh.passedSource='v107'; sh.v107='not held';
+      invLogPush(sh,{ts:new Date().toISOString(),type:'did not take place',changes:['filed as Passed / Not Doing (v107, per Froggy Nov 30)'],by:'owner'});
+      out.push(sh.name);
+    });
+  });
+  return out;
+}
+function nov16PhoneSaleV107(d){
+  d.settings=d.settings||{}; d.inventory=d.inventory||{}; const out=[];
+  if(!Array.isArray(d.settings.onlineSales))d.settings.onlineSales=[];
+  const L=d.settings.onlineSales;
+  const q=(x,k)=>(Array.isArray(x.items)?x.items:(x.sku?[{sku:x.sku,qty:x.qty||1}]:[])).filter(i=>i&&i.sku===k).reduce((t,i)=>t+(parseInt(i.qty)||0),0);
+  const units=x=>['32oz','16oz','8oz','2oz','c5s','c5l','set'].reduce((t,k)=>t+q(x,k),0);
+  // Already there: same id, or one C5 Large for $30 dated Nov 9 to Nov 30 (typed in by hand).
+  const dup=L.some(x=>x&&(x.id==='ol_2026_11_16_phone'||(Math.abs((parseFloat(x.amount)||0)-30)<0.005&&q(x,'c5l')===1&&units(x)===1&&String(x.date||'')>='2026-11-09'&&String(x.date||'')<='2026-11-30')));
+  if(!dup){
+    L.push({id:'ol_2026_11_16_phone',date:'2026-11-16',items:[{sku:'c5l',qty:1}],amount:30,postage:6.46,buyer:'Phone order, New York',method:'',
+      note:'Sold by phone, mailed from the garage. $30 total, shipping included. $6.46 postage paid. How she paid not entered yet: tap ✏️ to add it.'});
+    d.inventory.c5l=(parseInt(d.inventory.c5l)||0)-1;
+    out.push('phone sale added');
+  }
   return out;
 }
 // v103: see the rustic_fox_sets_v103 note in applyOneTimeUpdates.
