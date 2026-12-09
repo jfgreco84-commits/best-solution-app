@@ -28,8 +28,8 @@ R.section('1. Applied');
   chk('1d. the Rustic Fox on the same day is not touched',[!!at(d,'2026-11-07',/fox/i).passed,at(d,'2026-11-07',/fox/i).status],[false,'completed']);
   chk('1e. next year\'s Sip & Sleigh is not touched',!!at(d,'2027-11-06',/sip/i).passed,false);
   chk('1f. a log line on each',three(d).map(s=>(s.invLog||[]).length),[1,1,1]);
-  chk('1g. one phone sale: 1 C5-L, Nov 16, $30 in, $6.46 postage',[sale(d).length,JSON.stringify(sale(d)[0].items),sale(d)[0].date,sale(d)[0].amount,sale(d)[0].postage],
-    [1,'[{"sku":"c5l","qty":1}]','2026-11-16',30,6.46]);
+  chk('1g. one phone sale: 1 C5-L, Nov 16, $30 in, about $8 shipping (v108)',[sale(d).length,JSON.stringify(sale(d)[0].items),sale(d)[0].date,sale(d)[0].amount,sale(d)[0].postage],
+    [1,'[{"sku":"c5l","qty":1}]','2026-11-16',30,8]);
   chk('1h. buyer is a place only',sale(d)[0].buyer,'Phone order, New York');
   chk('1i. one C5-L off the garage, nothing else moved',[d.inventory.c5l,d.inventory.c5s],[253,10]); }
 
