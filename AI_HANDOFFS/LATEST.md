@@ -1,6 +1,8 @@
 # LATEST
 
-**NEWEST: [v106 online bottles in Units Sold, Nov 24 2026](2026-11-24-v106-online-units.md)** (Units Sold now counts bottles mailed from the garage; restock pace stays show-only)
+**NEWEST: [v107 TJ's Stock, Dec 14 2026](2026-12-14-v107-tj-stock.md)** (new 🧳 TJ's tab on Stock for bottles TJ keeps for his shows; Master Inventory = garage + TJ; tests written, not run)
+
+**Previous: [v106 online bottles in Units Sold, Nov 24 2026](2026-11-24-v106-online-units.md)** (Units Sold now counts bottles mailed from the garage; restock pace stays show-only)
 
 **Previous: [v105 Bridal Expo moved to Jan 24, Nov 11 2026](2026-11-11-v105-bridal-expo-date.md)** (Ten Hotel Bridal Expo Sun Jan 17 2027 → Sun Jan 24 2027; $178 booth untouched)
 
