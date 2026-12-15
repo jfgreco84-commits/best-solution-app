@@ -553,7 +553,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v107';
+const APP_VERSION='v108';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -3022,6 +3022,40 @@ function applyOneTimeUpdates(d){
     catch(e){ console.error('rustic_fox_sets_v104',e); }
   }
 
+  // v107 (Froggy, Nov 30): two fixes from the Nov 30 audit.
+  // 1) Three November shows did not take place: Sip & Sleigh Carol Stream
+  //    (Nov 7), Holly Jolly (Nov 14), Sip & Sleigh North Aurora (Nov 20). They
+  //    sat as planned with the date gone by, so the app called them Missed.
+  //    They are filed as Passed / Not Doing with his reason. Money already paid
+  //    on a booth stays in the books. Stamped on the show (v107) and checked
+  //    every load, so a show restored from a seed is filed again; one he
+  //    restores by hand afterwards is left alone.
+  // 2) Phone order the week of Nov 16: 1 x C5 Large mailed to a buyer in New
+  //    York, $30 with shipping included (shipping figure: see v108). Comes off
+  //    the garage, so it runs once under the marker. Skipped if the same sale is
+  //    already on the list. No buyer name in this public file.
+  try{ novShowsNotHeldV107(d); }catch(e){ console.error('nov_shows_not_held_v107',e); }
+  if(!d._applied['nov16_phone_sale_v107']){
+    try{ nov16PhoneSaleV107(d); d._applied['nov16_phone_sale_v107']=true; }
+    catch(e){ console.error('nov16_phone_sale_v107',e); }
+  }
+
+  // v108 (Froggy, Dec 9): four updates from his Dec 9 call.
+  // 1) Nov 16 New York phone order: paid by Square; shipping about $8, marked
+  //    approximate (his figure). The $6.46 first entered is kept in the note.
+  // 2) Website order Dec 4 to Oregon IL, the same buyer as Jul 7 (2 orders):
+  //    2oz + C5-S and a Glasses Set (holds a 2oz), $50 by Square, $6.46
+  //    shipping as he reported it. Garage 2oz -2, C5-S -1. No buyer name here.
+  // 3) T.J. is paid in full: every show to date that still shows a balance gets
+  //    a payment line with NO date (none was given) and his words in the note.
+  // 4) Shipping cost on every mailed order now carries how sure the number is
+  //    (shipStatus) and an order with none entered says so (see olShipState).
+  // Moves the garage and adds money lines, so it runs once under the marker.
+  if(!d._applied['dec9_updates_v108']){
+    try{ dec9UpdatesV108(d); d._applied['dec9_updates_v108']=true; }
+    catch(e){ console.error('dec9_updates_v108',e); }
+  }
+
   // Supplier debt is a list of invoices. This is shape driven and idempotent,
   // NOT marker gated, so a document arriving from an older build, an older
   // backup or the cloud is put into the invoice shape whether or not it
@@ -5295,6 +5329,13 @@ function olSales(){ if(!S.settings)S.settings={}; if(!Array.isArray(S.settings.o
 function olUnits(x){ return (x.items||[]).reduce((t,i)=>t+(parseInt(i.qty)||0),0); }
 function olSaleCost(x){ return (x.items||[]).reduce((t,i)=>t+(parseInt(i.qty)||0)*getCost(i.sku),0); }
 function olSaleProfit(x){ return (parseFloat(x.amount)||0)-(parseFloat(x.postage)||0)-olSaleCost(x); }
+// v108: shipping cost is the 'postage' number on every mailed order (profit = money in − shipping − bottles).
+// shipStatus says how sure it is: 'label' (label or receipt), 'reported' (his number), 'approx' (about).
+// No number entered = 'none': the order is flagged and its profit is marked "before shipping". Never guessed.
+const OL_SHIP=[['reported','Exact, my number'],['label','Exact, from the label or receipt'],['approx','About (approximate)']];
+function olShipState(x){ if(!(parseFloat(x&&x.postage)>0))return 'none'; return OL_SHIP.some(o=>o[0]===x.shipStatus)?x.shipStatus:'reported'; }
+function olShipText(x){ const st=olShipState(x); if(st==='none')return 'not entered'; return (st==='approx'?'~':'')+fmt(parseFloat(x.postage)||0)+(st==='label'?' ✓':''); }
+function olMissingShip(){ return olSales().filter(x=>olShipState(x)==='none'); }
 function olItemsText(x){ return (x.items||[]).map(i=>i.qty+' '+skuShort(i.sku)).join(', '); }
 function olMoveGarage(items,sign){ (items||[]).forEach(i=>{ S.inventory[i.sku]=(parseInt(S.inventory[i.sku])||0)+sign*(parseInt(i.qty)||0); }); }
 function olTotals(Y){
@@ -5312,7 +5353,8 @@ function secOnline(){
     <div style="text-align:center"><div style="font-size:20px;font-weight:900;color:var(--green)">${fmt(T.amount)}</div><div style="font-size:10px;color:var(--muted);text-transform:uppercase">Money In</div></div>
     <div style="text-align:center"><div style="font-size:20px;font-weight:900;color:${T.profit>=0?'var(--green)':'var(--red)'}">${fmt(T.profit)}</div><div style="font-size:10px;color:var(--muted);text-transform:uppercase">Profit</div></div>
   </div>
-  <div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center">${T.units} bottle${T.units!==1?'s':''} · postage ${fmt(T.postage)} · bottle cost ${fmt(T.cost)}${Object.keys(T.bySku).length?' · '+Object.keys(T.bySku).map(k=>skuShort(k)+' '+T.bySku[k]).join(', '):''}</div></div>
+  <div style="font-size:11px;color:var(--muted);margin-top:8px;text-align:center">${T.units} bottle${T.units!==1?'s':''} · shipping ${fmt(T.postage)} · bottle cost ${fmt(T.cost)}${Object.keys(T.bySku).length?' · '+Object.keys(T.bySku).map(k=>skuShort(k)+' '+T.bySku[k]).join(', '):''}</div></div>
+  ${olMissingShip().length?`<div class="wb gold" style="font-size:12px;margin-bottom:10px">📦 ${olMissingShip().length} order${olMissingShip().length!==1?'s':''} with no shipping cost entered. Profit on ${olMissingShip().length!==1?'those':'that one'} is before shipping. Tap ✏️ to add it.</div>`:''}
   <button class="btn btn-gold btn-full" style="margin-bottom:10px" onclick="openOnlineSale()">+ Log an Online Sale</button>`;
   if(!L.length)h+=`<div class="card" style="text-align:center;color:var(--muted)">No online sales yet.</div>`;
   else h+=L.map(x=>`<div class="card" style="padding:10px 12px;margin-bottom:8px">
@@ -5326,9 +5368,9 @@ function secOnline(){
       </div>
       <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:6px;border-top:1px solid var(--border);padding-top:6px">
         <span>In <b style="color:var(--green)">${fmt(parseFloat(x.amount)||0)}</b></span>
-        <span>Postage <b>${fmt(parseFloat(x.postage)||0)}</b></span>
+        <span>Shipping <b${olShipState(x)==='none'?' style="color:var(--gold)"':''}>${olShipText(x)}</b></span>
         <span>Bottles <b>${fmt(olSaleCost(x))}</b></span>
-        <span>Profit <b style="color:${olSaleProfit(x)>=0?'var(--green)':'var(--red)'}">${fmt(olSaleProfit(x))}</b></span>
+        <span>Profit <b style="color:${olSaleProfit(x)>=0?'var(--green)':'var(--red)'}">${fmt(olSaleProfit(x))}</b>${olShipState(x)==='none'?' <span style="font-size:10px;color:var(--muted)">before shipping</span>':''}</span>
       </div></div>`).join('');
   return h;
 }
@@ -5346,7 +5388,8 @@ function openOnlineSale(id){
     <input class="fi" style="margin:4px 0 0" type="number" id="ol_q_${s.key}" min="0" inputmode="numeric" placeholder="0" value="${q[s.key]||''}"></div>`).join('')}
   </div>
   <div class="fg"><label class="fl">Total you got paid ($, shipping included)</label><input class="fi" type="number" id="ol_amt" step="0.01" min="0" inputmode="decimal" placeholder="0.00" value="${x?v(x.amount):''}"></div>
-  <div class="fg"><label class="fl">Postage you paid ($)</label><input class="fi" type="number" id="ol_post" step="0.01" min="0" inputmode="decimal" placeholder="0.00" value="${x&&parseFloat(x.postage)>0?x.postage:''}"></div>
+  <div class="fg"><label class="fl">Shipping cost you paid ($)</label><input class="fi" type="number" id="ol_post" step="0.01" min="0" inputmode="decimal" placeholder="leave blank if you do not know yet" value="${x&&parseFloat(x.postage)>0?x.postage:''}"></div>
+  <div class="fg"><label class="fl">How sure is that shipping number?</label><select class="fi" id="ol_ship">${OL_SHIP.map(o=>`<option value="${o[0]}"${x&&olShipState(x)===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>
   <div class="fg"><label class="fl">Buyer / where it went</label><input class="fi" id="ol_buyer" placeholder="e.g. guy in AZ" value="${x?_esc(x.buyer||'').replace(/"/g,'&quot;'):''}"></div>
   <div class="fg"><label class="fl">Paid by</label><select class="fi" id="ol_meth">${OL_METHODS.map(m=>`<option value="${m}"${x&&x.method===m?' selected':''}>${m||'— select —'}</option>`).join('')}</select></div>
   <div class="fg"><label class="fl">Note (optional)</label><input class="fi" id="ol_note" placeholder="tracking #, etc." value="${x?_esc(x.note||'').replace(/"/g,'&quot;'):''}"></div>
@@ -5355,6 +5398,7 @@ function openOnlineSale(id){
 function addOnlineSale(x){
   const sale=olNormalize({id:x.id||('ol_'+Date.now()),date:x.date||_todayKey(),items:x.items||(x.sku?[{sku:x.sku,qty:x.qty||1}]:[]),
     amount:Math.round((parseFloat(x.amount)||0)*100)/100,postage:Math.round((parseFloat(x.postage)||0)*100)/100,buyer:x.buyer||'',method:x.method||'',note:x.note||''});
+  if(parseFloat(sale.postage)>0&&x.shipStatus)sale.shipStatus=x.shipStatus;
   olSales().push(sale); olMoveGarage(sale.items,-1);
   return sale;
 }
@@ -5366,10 +5410,11 @@ function saveOnlineSale(id){ if(_dupGuard())return;
   const old=id?olSales().find(o=>o.id===id):null;
   const short=items.filter(i=>i.qty>(parseInt(S.inventory[i.sku])||0)+((old&&old.items.find(o=>o.sku===i.sku))||{qty:0}).qty);
   if(short.length&&typeof confirm==='function'&&!confirm('The garage does not show enough '+short.map(i=>skuShort(i.sku)).join(', ')+'. Save anyway?'))return;
-  const f={date:$$('ol_date').value||_todayKey(),items,amount:amt,postage:$$('ol_post').value,buyer:($$('ol_buyer').value||'').trim(),method:$$('ol_meth').value,note:($$('ol_note').value||'').trim()};
+  const f={date:$$('ol_date').value||_todayKey(),items,amount:amt,postage:$$('ol_post').value,shipStatus:(($$('ol_ship')||{}).value||'reported'),buyer:($$('ol_buyer').value||'').trim(),method:$$('ol_meth').value,note:($$('ol_note').value||'').trim()};
   if(old){
     olMoveGarage(old.items,+1);
     Object.assign(old,{date:f.date,items,amount:Math.round(amt*100)/100,postage:Math.round((parseFloat(f.postage)||0)*100)/100,buyer:f.buyer,method:f.method,note:f.note});
+    if(parseFloat(old.postage)>0)old.shipStatus=f.shipStatus; else delete old.shipStatus;
     olMoveGarage(old.items,-1);
     mClose(); saveS(); toast('📮 Sale updated · '+olItemsText(old)+' · '+fmt(old.amount));
   } else {
@@ -7989,6 +8034,89 @@ function julyWebOrdersV102(d){
       note:'bestsolutionpolish.com order (Formspree email). $'+o.amount+', free shipping to the buyer. Postage you paid not entered yet: tap ✏️ to add it. Garage not changed (already counted out by the Sep/Oct recounts).'});
     out.push(o.id);
   });
+  return out;
+}
+// v107: see the v107 note in applyOneTimeUpdates.
+const NOV_NOT_HELD_V107=[
+  {date:'2026-11-07',re:/sip\s*(&|and|n)?\s*sle?i?g?h|sip.*sleigh/i,place:/carol\s*stream/i},
+  {date:'2026-11-14',re:/holly\s*jolly/i,place:null},
+  {date:'2026-11-20',re:/sip\s*(&|and|n)?\s*sle?i?g?h|sip.*sleigh/i,place:/north\s*aurora/i}
+];
+function novShowsNotHeldV107(d){
+  const out=[];
+  NOV_NOT_HELD_V107.forEach(t=>{
+    const hay=x=>[x.name,x.location,x.venue,x.address].filter(Boolean).join(' ');
+    const L=(d.shows||[]).filter(x=>x&&x.startDate===t.date&&t.re.test(hay(x))&&(!t.place||t.place.test(hay(x))));
+    L.forEach(sh=>{
+      if(sh.v107||sh.passed===true)return;                          // already filed, or he filed it himself
+      if(sh.status==='completed'||sh.status==='active')return;      // a worked show is never touched
+      if((sh.days||[]).some(dy=>dy&&(dy.morningCount||dy.eveningCount)))return; // counts on it: leave it for him
+      sh.passed=true; sh.passedReason='Did not take place (Froggy, Nov 30).'; sh.passedRevisit='';
+      sh.passedAt=new Date().toISOString(); sh.passedSource='v107'; sh.v107='not held';
+      invLogPush(sh,{ts:new Date().toISOString(),type:'did not take place',changes:['filed as Passed / Not Doing (v107, per Froggy Nov 30)'],by:'owner'});
+      out.push(sh.name);
+    });
+  });
+  return out;
+}
+function nov16PhoneSaleV107(d){
+  d.settings=d.settings||{}; d.inventory=d.inventory||{}; const out=[];
+  if(!Array.isArray(d.settings.onlineSales))d.settings.onlineSales=[];
+  const L=d.settings.onlineSales;
+  const q=(x,k)=>(Array.isArray(x.items)?x.items:(x.sku?[{sku:x.sku,qty:x.qty||1}]:[])).filter(i=>i&&i.sku===k).reduce((t,i)=>t+(parseInt(i.qty)||0),0);
+  const units=x=>['32oz','16oz','8oz','2oz','c5s','c5l','set'].reduce((t,k)=>t+q(x,k),0);
+  // Already there: same id, or one C5 Large for $30 dated Nov 9 to Nov 30 (typed in by hand).
+  const dup=L.some(x=>x&&(x.id==='ol_2026_11_16_phone'||(Math.abs((parseFloat(x.amount)||0)-30)<0.005&&q(x,'c5l')===1&&units(x)===1&&String(x.date||'')>='2026-11-09'&&String(x.date||'')<='2026-11-30')));
+  if(!dup){
+    L.push({id:'ol_2026_11_16_phone',date:'2026-11-16',items:[{sku:'c5l',qty:1}],amount:30,postage:NY_SHIP_V108.postage,shipStatus:NY_SHIP_V108.shipStatus,buyer:'Phone order, New York',method:NY_SHIP_V108.method,
+      note:NY_SHIP_V108.note});
+    d.inventory.c5l=(parseInt(d.inventory.c5l)||0)-1;
+    out.push('phone sale added');
+  }
+  return out;
+}
+// v108: see the v108 note in applyOneTimeUpdates.
+const NY_SHIP_V108={postage:8,shipStatus:'approx',method:'Square',
+  note:'Sold by phone, mailed from the garage. $30 total, shipping included, paid by Square. Shipping about $8 (approximate, per Froggy Dec 9 2026). $6.46 was entered first; that figure is not confirmed for this order.'};
+const TJ_PAID_NOTE_V108='Paid in full per Justin, Dec 9 2026. Payment dates not given.';
+function dec9UpdatesV108(d){
+  d.settings=d.settings||{}; d.inventory=d.inventory||{}; const out=[];
+  if(!Array.isArray(d.settings.onlineSales))d.settings.onlineSales=[];
+  const L=d.settings.onlineSales, r2=n=>Math.round(n*100)/100;
+  const q=(x,k)=>(Array.isArray(x.items)?x.items:(x.sku?[{sku:x.sku,qty:x.qty||1}]:[])).filter(i=>i&&i.sku===k).reduce((t,i)=>t+(parseInt(i.qty)||0),0);
+  // 1) New York phone order, only the record v107 made and only what he has not changed himself.
+  const ny=L.find(x=>x&&x.id==='ol_2026_11_16_phone');
+  if(ny){
+    if(!ny.method)ny.method=NY_SHIP_V108.method;
+    if(!ny.shipStatus&&Math.abs((parseFloat(ny.postage)||0)-6.46)<0.005){ ny.postage=NY_SHIP_V108.postage; ny.shipStatus=NY_SHIP_V108.shipStatus; ny.note=NY_SHIP_V108.note; out.push('ny shipping'); }
+  }
+  // 2) Dec 4 website order. Already there: same id, or $50 with a 2oz and a C5-S (or a Small Set) dated Dec 1 to Dec 12.
+  const dup=L.some(x=>x&&(x.id==='ol_2026_12_04_web'||(Math.abs((parseFloat(x.amount)||0)-50)<0.005&&String(x.date||'')>='2026-12-01'&&String(x.date||'')<='2026-12-12'&&((q(x,'2oz')>=1&&q(x,'c5s')>=1)||q(x,'set')>=1))));
+  if(!dup){
+    L.push({id:'ol_2026_12_04_web',date:'2026-12-04',items:[{sku:'2oz',qty:2},{sku:'c5s',qty:1}],amount:50,postage:6.46,shipStatus:'reported',
+      buyer:'Website order, Oregon IL (repeat customer, 2nd order)',method:'Square',
+      note:'bestsolutionpolish.com order (Formspree email). $50, free shipping to the buyer, paid by Square. Item 1: 2oz + C5-S ($30). Item 2: Glasses Set ($20): one 2oz, microfiber cloths, screwdriver set, ring pop. The set extras have no cost on file, so profit reads a little high. Shipping $6.46 as reported by Froggy Dec 9 2026, not matched to a label. Wanted by Christmas. First order from this buyer: Jul 7.'});
+    d.inventory['2oz']=(parseInt(d.inventory['2oz'])||0)-2; d.inventory.c5s=(parseInt(d.inventory.c5s)||0)-1;
+    out.push('dec 4 order added');
+  }
+  const jul=L.find(x=>x&&x.id==='ol_2026_07_07_web');
+  if(jul&&!/ordered again/i.test(jul.note||'')){ jul.note=(jul.note?jul.note+' ':'')+'Same buyer ordered again Dec 4 2026 (2 orders).';
+    if(jul.buyer==='Website order, Oregon IL')jul.buyer='Website order, Oregon IL (repeat customer, 1st order)'; }
+  // 3) T.J. paid in full. Per show: pay minus what was paid against that show; money not tied
+  // to a show, and any show paid over, settles the oldest balances first (same as repOwedWhere).
+  const tj=(d.reps||[]).find(r=>r&&r.id==='rep_tj')||(d.reps||[]).find(r=>r&&!r.isSelf&&/^t\.?\s?j\.?$/i.test(String(r.name||'').trim()));
+  if(tj){
+    if(!Array.isArray(tj.payments))tj.payments=[];
+    const paidOn=id=>tj.payments.filter(p=>p&&p.showId===id).reduce((t,p)=>t+(parseFloat(p.amount)||0),0);
+    const rows=(d.shows||[]).filter(sh=>sh&&sh.startDate&&String(sh.startDate)<='2026-12-09').map(sh=>({sh,o:r2(repShowPay(sh,tj.id)-paidOn(sh.id))})).filter(x=>Math.abs(x.o)>0.005)
+      .sort((a,b)=>String(a.sh.startDate).localeCompare(String(b.sh.startDate)));
+    let pool=tj.payments.filter(p=>p&&(!p.showId||!(d.shows||[]).some(sh=>sh&&sh.id===p.showId))).reduce((t,p)=>t+(parseFloat(p.amount)||0),0)+rows.filter(x=>x.o<0).reduce((t,x)=>t-x.o,0);
+    let total=0;
+    rows.filter(x=>x.o>0).forEach(x=>{ const take=Math.min(pool,x.o); pool=r2(pool-take); const left=r2(x.o-take); if(left<=0.005)return;
+      if(tj.payments.some(p=>p&&p.id==='rp_tj_paid_v108_'+x.sh.id))return;
+      tj.payments.push({id:'rp_tj_paid_v108_'+x.sh.id,date:'',amount:left,note:TJ_PAID_NOTE_V108,method:'',showId:x.sh.id,by:'v108'}); total=r2(total+left); });
+    if(total>0)out.push('tj paid '+total);
+  }
   return out;
 }
 // v103: see the rustic_fox_sets_v103 note in applyOneTimeUpdates.
