@@ -2,6 +2,8 @@
 
 **NEWEST: [v108 Dec 9 updates, Dec 9 2026](2026-12-09-v108-dec9-updates.md)** (shipping status on every mailed order; New York order Square, shipping about $8; Dec 4 website order $50 Square, $6.46 shipping, garage 2oz −2 / C5-S −1; T.J. paid in full, no dates)
 
+**Previous: [v107 TJ's Stock, Dec 14 2026](2026-12-14-v107-tj-stock.md)** (new 🧳 TJ's tab on Stock for bottles TJ keeps for his shows; Master Inventory = garage + TJ; tests written, not run)
+
 **Previous: [v107 three shows that did not take place, Nov 16 phone order, Nov 30 2026](2026-11-30-v107-nov30-fixes.md)** (Sip & Sleigh Carol Stream Nov 7, Holly Jolly Nov 14, Sip & Sleigh North Aurora Nov 20 filed as Passed / Not Doing; 1 x C5-L phone order Nov 16, $30 in, $6.46 postage, garage C5-L −1)
 
 **Previous: [v106 online bottles in Units Sold, Nov 24 2026](2026-11-24-v106-online-units.md)** (Units Sold now counts bottles mailed from the garage; restock pace stays show-only)
