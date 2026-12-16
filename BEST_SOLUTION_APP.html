@@ -553,7 +553,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v108';
+const APP_VERSION='v109';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -3056,6 +3056,17 @@ function applyOneTimeUpdates(d){
     catch(e){ console.error('dec9_updates_v108',e); }
   }
 
+  // v109 (Froggy, Dec 16): A Fair to Remember, Christmas (Dec 12) was TJ's
+  // show, worked out of stock TJ already had. What was left stays with TJ.
+  // The close on Dec 16 sent the 231 left over to the garage, and Froggy had
+  // already typed the same 231 onto TJ's Stock, so they were counted twice.
+  // The garage gives them back and the show remembers it returned to TJ.
+  // Waits (no marker) until the show is on this device.
+  if(!d._applied['fair_xmas_to_tj_v109']){
+    try{ const r=fairXmasToTjV109(d); if(r&&r.done)d._applied['fair_xmas_to_tj_v109']=true; }
+    catch(e){ console.error('fair_xmas_to_tj_v109',e); }
+  }
+
   // Supplier debt is a list of invoices. This is shape driven and idempotent,
   // NOT marker gated, so a document arriving from an older build, an older
   // backup or the cloud is put into the invoice shape whether or not it
@@ -3779,11 +3790,13 @@ function auditSyncReturns(){
     const now=endShowReturns(sh), delta={}; let any=false;
     SKUS.forEach(s=>{ delta[s.key]=(now[s.key]||0)-(parseInt(sh.returned[s.key])||0); if(delta[s.key])any=true; });
     if(!any)return;
-    SKUS.forEach(s=>S.inventory[s.key]=(parseInt(S.inventory[s.key])||0)+delta[s.key]);
+    const toTj=sh.returnedTo==='tj', place=toTj?'TJ\'s Stock':'garage'; // v109: follows wherever the show sent its leftover
+    if(toTj){ const t=tjInv(), ch={}; SKUS.forEach(s=>{ const was=t[s.key]; t[s.key]=Math.max(0,was+delta[s.key]); ch[s.key]=t[s.key]-was; }); tjLogPush('Count fixed after close: '+sh.name,ch); }
+    else SKUS.forEach(s=>S.inventory[s.key]=(parseInt(S.inventory[s.key])||0)+delta[s.key]);
     sh.returned={...now};
     const line=SKUS.filter(s=>delta[s.key]).map(s=>s.short+' '+(delta[s.key]>0?'+':'')+delta[s.key]).join(', ');
-    invLogPush(sh,{ts:new Date().toISOString(),type:'garage re-synced',changes:['count fixed after close → garage '+line],by:'audit'});
-    moved.push(sh.name+': garage '+line);
+    invLogPush(sh,{ts:new Date().toISOString(),type:(toTj?'TJ\'s Stock':'garage')+' re-synced',changes:['count fixed after close → '+place+' '+line],by:'audit'});
+    moved.push(sh.name+': '+place+' '+line);
   });
   return moved;
 }
@@ -3827,7 +3840,7 @@ function auditDidNotHappen(shId){
   if(SKUS.some(s=>showUnitsSold(sh)[s.key]>0)||showActualRev(sh)>=5){ toast('Something sold here, so it did happen.'); return; }
   if(typeof confirm==='function'&&!confirm('Move "'+sh.name+'" to Missed? Its lunch, gas and supplies come off. Stock is already back in the garage.'))return;
   (sh.days||[]).forEach(d=>{ PMTS.forEach(p=>{ if(d.payments)d.payments[p.key]=0; }); d.repPay={}; });
-  delete sh.returned; delete sh.returnedAt; delete sh.completedAt; sh.packedInventory=null; sh.status='planned';
+  delete sh.returned; delete sh.returnedAt; delete sh.returnedTo; delete sh.completedAt; sh.packedInventory=null; sh.status='planned';
   invLogPush(sh,{ts:new Date().toISOString(),type:'did not happen',changes:['moved to Missed from the audit'],by:'owner'});
   saveS(); toast('Moved to Missed'); openAuditModal();
 }
@@ -8119,6 +8132,31 @@ function dec9UpdatesV108(d){
   }
   return out;
 }
+// v109: see the fair_xmas_to_tj_v109 note in applyOneTimeUpdates.
+function fairXmasToTjV109(d){
+  const sh=(d.shows||[]).find(x=>x&&x.startDate==='2026-12-12'&&/fair to remember/i.test(x.name||''));
+  if(!sh)return {done:false,reason:'show not on this device yet'};
+  if(sh.status!=='completed'){ if(!sh.returnTo)sh.returnTo='tj'; return {done:true,skipped:true,reason:'not closed yet, will return to TJ when it is'}; }
+  if(sh.returnedTo==='tj'||!sh.returned||typeof sh.returned!=='object')return {done:true,skipped:true,reason:'already with TJ, or no return on record'};
+  const n=v=>Math.max(0,parseInt(v)||0), ret={}, ts=new Date().toISOString();
+  SKUS.forEach(s=>ret[s.key]=n(sh.returned[s.key]));
+  d.inventory=d.inventory||{}; d.settings=d.settings||{};
+  if(!d.settings.tjStock||typeof d.settings.tjStock!=='object')d.settings.tjStock={};
+  const t=d.settings.tjStock, gch={}, tch={};
+  // He typed the leftover onto TJ's Stock before closing. If TJ already shows at least that, do not add it again.
+  const tjHasIt=SKUS.every(s=>n(t[s.key])>=ret[s.key]);
+  SKUS.forEach(s=>{ const have=n(d.inventory[s.key]), mv=Math.min(have,ret[s.key]); if(mv){ d.inventory[s.key]=have-mv; gch[s.key]=-mv; }
+    if(!tjHasIt&&ret[s.key]){ t[s.key]=n(t[s.key])+ret[s.key]; tch[s.key]=ret[s.key]; } });
+  sh.returnedTo='tj'; sh.returnTo='tj';
+  const txt=SKUS.filter(s=>ret[s.key]).map(s=>s.short+' '+ret[s.key]).join(', ');
+  invLogPush(sh,{ts,type:'leftover stays with TJ (v109)',changes:[txt+' came back off the garage. '+(tjHasIt?'Already on TJ\'s Stock, not added again.':'Added to TJ\'s Stock.')],by:'app update'});
+  auditState(d).log.push({ts,showId:sh.id,show:sh.name,msg:'A Fair to Remember, Christmas: leftover stays with TJ (v109). Garage −'+SKUS.reduce((a,s)=>a-(gch[s.key]||0),0)+' units.'});
+  if(Object.keys(gch).length){ const after={}; SKUS.forEach(s=>after[s.key]=parseInt(d.inventory[s.key])||0);
+    garageLogOf(d).push({ts,why:'A Fair to Remember, Christmas leftover stays with TJ, not the garage (v109)',changes:gch,after}); _garageLoggedAt=JSON.stringify(after); }
+  if(Object.keys(tch).length){ if(!Array.isArray(d.settings.tjLog))d.settings.tjLog=[]; const after={}; SKUS.forEach(s=>after[s.key]=n(t[s.key]));
+    d.settings.tjLog.push({ts,why:'Left over from '+sh.name+' (v109)',changes:tch,after}); }
+  return {done:true,garage:gch,tj:tch,tjHasIt};
+}
 // v103: see the rustic_fox_sets_v103 note in applyOneTimeUpdates.
 function rusticFoxSetsV103(d){
   const sh=(d.shows||[]).find(x=>x&&x.startDate==='2026-11-07'&&x.packedInventory&&/fox|north aurora|towne center/i.test([x.name,x.location,x.venue,x.address].filter(Boolean).join(' ')));
@@ -9932,10 +9970,23 @@ function showEndModal(shId){
     <div class="sr"><span class="srl">Tax Reserve</span><span class="srv red">-${fmt(t.taxRes)}</span></div>
     <div class="sr"><span class="srl b">Keep</span><span class="srv lg green">${fmt(Math.max(0,t.profit-t.taxRes))}</span></div>
   </div>
-  <div class="wb gold" style="margin-bottom:12px"><strong>Returning to master inventory:</strong> ${rU} units<br>${lE?SKUS.filter(s=>(lE[s.key]||0)>0).map(s=>s.short+': '+lE[s.key]).join(' · '):'Sold out — nothing to return!'}</div>
+  ${returnToHTML(sh,'showEndModal')}
+  <div class="wb gold" style="margin-bottom:12px"><strong>${showReturnsToTj(sh)?'Staying with TJ (TJ\'s Stock)':'Returning to the garage'}:</strong> ${rU} units<br>${lE?SKUS.filter(s=>(lE[s.key]||0)>0).map(s=>s.short+': '+lE[s.key]).join(' · '):'Sold out — nothing to return!'}</div>
   <button class="btn btn-gold btn-full" onclick="endShow('${shId}')">✅ Confirm &amp; Return Inventory</button>
   <button class="btn btn-ghost btn-full" style="margin-top:9px" onclick="mClose()">Cancel</button>`);
 }
+// v109: where a show's leftover goes when it closes. The garage, or TJ's Stock when TJ worked it out of
+// stock he keeps. Either way it is still Froggy's and counts in Master Inventory. sh.returnTo is the pick
+// on the close screen; with no pick a show whose only crew is TJ goes to TJ. sh.returnedTo is what a
+// closed show actually did, so a count fixed later, or a reopen, moves the same place.
+function showReturnsToTj(sh){ if(!sh)return false; if(sh.returnTo==='tj'||sh.returnTo==='garage')return sh.returnTo==='tj';
+  const ids=sh.repIds||[]; return ids.length===1&&ids[0]==='rep_tj'; }
+function returnToHTML(sh,fn){ const tj=showReturnsToTj(sh);
+  const b=(k,l,on)=>`<button class="btn btn-sm ${on?'btn-gold':'btn-ghost'}" style="flex:1" onclick="setReturnTo('${sh.id}','${k}','${fn}')">${l}</button>`;
+  return `<div style="font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:6px">Where does the leftover go?</div>
+  <div style="display:flex;gap:8px;margin-bottom:12px">${b('garage','🏠 Garage',!tj)}${b('tj','🧳 TJ keeps it',tj)}</div>`; }
+function setReturnTo(shId,to,fn){ const sh=S.shows.find(s=>s.id===shId); if(!sh||sh.status==='completed')return;
+  sh.returnTo=to==='tj'?'tj':'garage'; saveS(); if(fn==='endShow')endShow(shId); else showEndModal(shId); }
 function endShowReturns(sh){
   // What physically remains anywhere (booth + truck): packed − sold − lost, floored at the last booth count.
   let lE=null;for(let i=sh.days.length-1;i>=0;i--){if(sh.days[i].eveningCount){lE=sh.days[i].eveningCount;break;}}
@@ -9961,10 +10012,11 @@ function endShow(shId){
   mOpen(`<div class="mh"><div class="mt">📦 Close show — returning stock</div><button class="mx" onclick="mClose()">×</button></div>
   ${noMoney.length?`<div class="wb gold" style="margin-bottom:10px;font-size:12px"><strong>💵 Money not counted yet.</strong> Stock can go home, but enter the money so the show's profit is real.<br>${noMoney.map(x=>'• '+_esc(x.msg)).join('<br>')}</div>`:''}
   ${iss.length?`<div class="wb red" style="margin-bottom:10px;font-size:12px"><strong>🛑 Fix these before you close.</strong> Closing now sends the wrong numbers back to the garage.<br>${iss.map(x=>'• '+_esc(x.msg)).join('<br>')}</div>`:'<div class="wb green" style="margin-bottom:10px;font-size:12px">🛡️ Audit clean: every day counted, nothing on a table the show did not have.</div>'}
-  <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Packed − sold − lost = what goes back to master inventory (booth + anything still in the truck).</div>
+  ${returnToHTML(sh,'endShow')}
+  <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Packed − sold − lost = what ${showReturnsToTj(sh)?'stays with TJ and goes on TJ\'s Stock':'goes back to the garage'} (booth + anything still in the truck).</div>
   ${SKUS.map(s=>`<div class="sr"><span class="srl">${s.name}</span><span class="srv">+${ret[s.key]||0}</span></div>`).join('')}
-  <div class="sr" style="border-bottom:none"><span class="srl b">Total returning</span><span class="srv b gold">${total} units</span></div>
-  <button class="btn ${iss.length?'btn-ghost':'btn-gold'} btn-full" style="margin-top:12px${iss.length?';border-color:var(--red);color:var(--red)':''}" onclick="confirmEndShow('${shId}')">${iss.length?'⚠️ Close anyway':'✅ Confirm — close show & return stock'}</button>`);
+  <div class="sr" style="border-bottom:none"><span class="srl b">${showReturnsToTj(sh)?'Total to TJ\'s Stock':'Total back to the garage'}</span><span class="srv b gold">${total} units</span></div>
+  <button class="btn ${iss.length?'btn-ghost':'btn-gold'} btn-full" style="margin-top:12px${iss.length?';border-color:var(--red);color:var(--red)':''}" onclick="confirmEndShow('${shId}')">${iss.length?'⚠️ Close anyway':(showReturnsToTj(sh)?'✅ Confirm — close show, stock stays with TJ':'✅ Confirm — close show & return stock')}</button>`);
 }
 // v81: the two "I tapped the wrong thing" exits at a show.
 // Undo Start: packed the wrong show (or too early) and nothing has been sold or
@@ -9993,24 +10045,28 @@ function undoStartShow(shId){
 function reopenShow(shId){
   const sh=S.shows.find(s=>s.id===shId); if(!sh||sh.status!=='completed')return;
   const ret=sh.returned; if(!ret||typeof ret!=='object'){ toast('This show was closed before the app tracked returns. Fix its counts instead; the garage follows.'); return; }
-  const short=SKUS.filter(s=>(parseInt(ret[s.key])||0)>(parseInt(S.inventory[s.key])||0));
-  if(short.length){ toast('The garage no longer has what this show returned ('+short.map(s=>s.short+' '+(ret[s.key]||0)).join(', ')+'). Fix its counts instead; the garage follows.',5000); return; }
+  const toTj=sh.returnedTo==='tj', src=toTj?tjInv():S.inventory, who=toTj?'TJ':'The garage', place=toTj?'TJ\'s Stock':'the garage'; // v109
+  const short=SKUS.filter(s=>(parseInt(ret[s.key])||0)>(parseInt(src[s.key])||0));
+  if(short.length){ toast(who+' no longer has what this show returned ('+short.map(s=>s.short+' '+(ret[s.key]||0)).join(', ')+'). Fix its counts instead; '+place+' follows.',5000); return; }
   const n=SKUS.reduce((t,s)=>t+(parseInt(ret[s.key])||0),0);
-  if(typeof confirm==='function'&&!confirm('Reopen "'+sh.name+'"?\n\nThe '+n+' units it sent back come off the garage shelf and back to the show, so you can keep counting and taking money.'))return;
-  SKUS.forEach(s=>S.inventory[s.key]=(parseInt(S.inventory[s.key])||0)-(parseInt(ret[s.key])||0));
-  invLogPush(sh,{ts:new Date().toISOString(),type:'reopen',changes:['reopened: '+SKUS.filter(s=>ret[s.key]).map(s=>s.short+' '+ret[s.key]).join(', ')+' back from the garage'],by:'owner'});
-  delete sh.returned; delete sh.returnedAt; delete sh.completedAt; sh.status='active';
+  if(typeof confirm==='function'&&!confirm('Reopen "'+sh.name+'"?\n\nThe '+n+' units it sent back come off '+(toTj?'TJ\'s Stock':'the garage shelf')+' and back to the show, so you can keep counting and taking money.'))return;
+  SKUS.forEach(s=>src[s.key]=(parseInt(src[s.key])||0)-(parseInt(ret[s.key])||0));
+  if(toTj){ const ch={}; SKUS.forEach(s=>ch[s.key]=-(parseInt(ret[s.key])||0)); tjLogPush('Reopened '+sh.name,ch); sh.returnTo='tj'; }
+  invLogPush(sh,{ts:new Date().toISOString(),type:'reopen',changes:['reopened: '+SKUS.filter(s=>ret[s.key]).map(s=>s.short+' '+ret[s.key]).join(', ')+' back from '+place],by:'owner'});
+  delete sh.returned; delete sh.returnedAt; delete sh.returnedTo; delete sh.completedAt; sh.status='active';
   saveS(); toast('↩️ '+sh.name+' is open again.'); renderCur();
 }
 function confirmEndShow(shId){
   const sh=S.shows.find(s=>s.id===shId);if(!sh)return;
   if(sh.status==='completed'){ mClose(); toast('Already closed.'); return; } // a second tap never returns stock twice
   const ret=endShowReturns(sh);
-  SKUS.forEach(s=>S.inventory[s.key]=(S.inventory[s.key]||0)+(ret[s.key]||0));
+  const toTj=showReturnsToTj(sh); // v109
+  if(toTj){ const t=tjInv(); SKUS.forEach(s=>t[s.key]+=(ret[s.key]||0)); tjLogPush('Left over from '+sh.name,ret); sh.returnedTo='tj'; }
+  else { SKUS.forEach(s=>S.inventory[s.key]=(S.inventory[s.key]||0)+(ret[s.key]||0)); delete sh.returnedTo; }
   sh.returned={...ret}; sh.returnedAt=new Date().toISOString();
-  invLogPush(sh,{ts:new Date().toISOString(),type:'close',changes:['returned to master: '+SKUS.map(s=>s.short+' +'+(ret[s.key]||0)).join(', ')],by:'owner'});
+  invLogPush(sh,{ts:new Date().toISOString(),type:'close',changes:[(toTj?'stays with TJ (TJ\'s Stock): ':'returned to master: ')+SKUS.map(s=>s.short+' +'+(ret[s.key]||0)).join(', ')],by:'owner'});
   sh.status='completed';sh.completedAt=new Date().toISOString();
-  mClose();saveS();toast('Show closed! Inventory returned.');
+  mClose();saveS();toast(toTj?'Show closed! Leftover is on TJ\'s Stock.':'Show closed! Inventory returned.');
 }
 
 // ===================================================

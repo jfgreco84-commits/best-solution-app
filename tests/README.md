@@ -40,6 +40,7 @@ node tests/royale-2027-v100.test.js
 node tests/oct31-updates-v101.test.js
 node tests/july-web-orders-v102.test.js
 node tests/tj-stock-v107.test.js
+node tests/return-to-tj-v109.test.js
 bash tests/server-guard.test.sh   # needs a local Postgres 14+ (initdb/pg_ctl/psql)
 ```
 
