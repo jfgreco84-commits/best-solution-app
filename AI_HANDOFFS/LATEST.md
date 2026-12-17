@@ -1,6 +1,10 @@
 # LATEST
 
-**NEWEST: [v108 Dec 9 updates, Dec 9 2026](2026-12-09-v108-dec9-updates.md)** (shipping status on every mailed order; New York order Square, shipping about $8; Dec 4 website order $50 Square, $6.46 shipping, garage 2oz −2 / C5-S −1; T.J. paid in full, no dates)
+**NEWEST: [v110 Great Allentown Fair 2027 booked, Dec 17 2026](2026-12-17-v110-allentown-fair.md)** (Sep 1 to 6 2027, Ag Hall corner booth 346, booth $720; deposit invoice 26-668 $372.60 paid Dec 17, $12.60 of it looks like a card fee, not confirmed; $360 balance due May 15 2027; Jan 1 cancel deadline, COI and Allentown license in the notes)
+
+**Previous: [v109 show leftover can stay with TJ, Dec 16 2026](2026-12-16-v109-return-to-tj.md)** (close a show to the garage or to TJ's Stock; Dec 12 Fair to Remember leftover moved off the garage)
+
+**Previous: [v108 Dec 9 updates, Dec 9 2026](2026-12-09-v108-dec9-updates.md)** (shipping status on every mailed order; New York order Square, shipping about $8; Dec 4 website order $50 Square, $6.46 shipping, garage 2oz −2 / C5-S −1; T.J. paid in full, no dates)
 
 **Previous: [v107 TJ's Stock, Dec 14 2026](2026-12-14-v107-tj-stock.md)** (new 🧳 TJ's tab on Stock for bottles TJ keeps for his shows; Master Inventory = garage + TJ; tests written, not run)
 
