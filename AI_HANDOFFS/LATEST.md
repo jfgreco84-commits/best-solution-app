@@ -1,6 +1,10 @@
 # LATEST
 
-**NEWEST: [Public shows file, Dec 18 2026](2026-12-18-public-shows-file.md)** (`shows.json` was added and removed the same day; the shows widget reads the private Drive sheet instead; app untouched)
+**NEWEST: [v111 WedPlan Show Madison 2027 booked, Dec 18 2026](2026-12-18-v111-wedplan-madison.md)** (Sat Jan 9 and Sun Jan 10 2027, Alliant Energy Center, booth 116, booth $990, NO payment recorded: organizer reported the card declined Dec 18; hours and move-in not known yet)
+
+**Previous: [v110 Great Allentown Fair 2027 booked, Dec 17 2026](2026-12-17-v110-allentown-fair.md)** (Sep 1 to 6 2027, Ag Hall corner booth 346, booth $720; deposit invoice 26-668 $372.60 paid Dec 17, $12.60 of it looks like a card fee, not confirmed; $360 balance due May 15 2027; Jan 1 cancel deadline, COI and Allentown license in the notes)
+
+**Previous: [Public shows file, Dec 18 2026](2026-12-18-public-shows-file.md)** (`shows.json` was added and removed the same day; the shows widget reads the private Drive sheet instead; app untouched)
 
 **Previous: [v109 show leftover can stay with TJ, Dec 16 2026](2026-12-16-v109-return-to-tj.md)** (close screens pick Garage or TJ keeps it; Dec 12 Fair to Remember moved to TJ's Stock)
 
