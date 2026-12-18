@@ -1,6 +1,6 @@
 # LATEST
 
-**NEWEST: [Public shows file, Dec 18 2026](2026-12-18-public-shows-file.md)** (new `shows.json` next to the app: upcoming show names, dates, hours, place, deadlines; no money or contacts; app untouched)
+**NEWEST: [Public shows file, Dec 18 2026](2026-12-18-public-shows-file.md)** (`shows.json` was added and removed the same day; the shows widget reads the private Drive sheet instead; app untouched)
 
 **Previous: [v109 show leftover can stay with TJ, Dec 16 2026](2026-12-16-v109-return-to-tj.md)** (close screens pick Garage or TJ keeps it; Dec 12 Fair to Remember moved to TJ's Stock)
 
