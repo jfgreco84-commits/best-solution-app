@@ -1,6 +1,10 @@
 # LATEST
 
-**NEWEST: [v108 Dec 9 updates, Dec 9 2026](2026-12-09-v108-dec9-updates.md)** (shipping status on every mailed order; New York order Square, shipping about $8; Dec 4 website order $50 Square, $6.46 shipping, garage 2oz −2 / C5-S −1; T.J. paid in full, no dates)
+**NEWEST: [Public shows file, Dec 18 2026](2026-12-18-public-shows-file.md)** (new `shows.json` next to the app: upcoming show names, dates, hours, place, deadlines; no money or contacts; app untouched)
+
+**Previous: [v109 show leftover can stay with TJ, Dec 16 2026](2026-12-16-v109-return-to-tj.md)** (close screens pick Garage or TJ keeps it; Dec 12 Fair to Remember moved to TJ's Stock)
+
+**Previous: [v108 Dec 9 updates, Dec 9 2026](2026-12-09-v108-dec9-updates.md)** (shipping status on every mailed order; New York order Square, shipping about $8; Dec 4 website order $50 Square, $6.46 shipping, garage 2oz −2 / C5-S −1; T.J. paid in full, no dates)
 
 **Previous: [v107 TJ's Stock, Dec 14 2026](2026-12-14-v107-tj-stock.md)** (new 🧳 TJ's tab on Stock for bottles TJ keeps for his shows; Master Inventory = garage + TJ; tests written, not run)
 

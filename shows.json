@@ -1,0 +1,16 @@
+{
+  "what": "Best Solution upcoming shows. Names, dates, hours, place and deadlines only. No money, no contacts.",
+  "source": "Snapshot of the Best Solution app cloud board. The app is the truth, this file is a copy.",
+  "asOf": "2026-12-18",
+  "boardLastSaved": "2026-12-16T17:57:01Z",
+  "shows": [
+    {"name": "Holiday Faire at the Square", "start": "2026-12-19", "end": "2026-12-20", "days": 2, "open": "09:00", "close": "18:00", "place": "Pacifica Square, 4380 E New York St, Aurora, IL 60504", "status": "confirmed", "deadline": null},
+    {"name": "2nd Annual Ten Hotel Bridal Expo", "start": "2027-01-24", "end": "2027-01-24", "days": 1, "open": "12:00", "close": "16:00", "place": "The Ten Hotel, Grand Ballroom, 6161 W Grand Ave, Gurnee, IL 60031", "status": "confirmed", "deadline": null},
+    {"name": "Wonderful World of Weddings", "start": "2027-01-30", "end": "2027-01-31", "days": 2, "open": "10:00", "close": "16:00", "place": "Expo Center at Wisconsin State Fair Park, 8200 W Greenfield Ave, West Allis, WI 53214", "status": "confirmed", "deadline": null},
+    {"name": "2nd Annual Galentine's Day Market", "start": "2027-02-07", "end": "2027-02-07", "days": 1, "open": "10:00", "close": "16:00", "place": "The Ten Hotel, 6161 W Grand Ave, Gurnee, IL 60031", "status": "confirmed", "deadline": null},
+    {"name": "Dawat-e-Iftaar Ramadan Bazaar, Shalimar Day 1", "start": "2027-02-19", "end": "2027-02-19", "days": 1, "open": "14:00", "close": "02:00", "place": "Addison, IL", "status": "applied, waiting on organizer", "deadline": null},
+    {"name": "Dawat-e-Iftaar Ramadan Bazaar, Shalimar Day 2", "start": "2027-02-20", "end": "2027-02-20", "days": 1, "open": "14:00", "close": "02:00", "place": "Addison, IL", "status": "applied, waiting on organizer", "deadline": null},
+    {"name": "Iftaar & Suhoor Night Ramadan Bazaar, Naperville", "start": "2027-02-26", "end": "2027-02-26", "days": 1, "open": "16:00", "close": "04:00", "place": "Naperville, IL", "status": "applied, waiting on organizer", "deadline": null},
+    {"name": "Laylat al Fitr (Chaand Raat) Ramadan Bazaar, Naperville", "start": "2027-03-07", "end": "2027-03-07", "days": 1, "open": "14:00", "close": "02:00", "place": "Naperville, IL", "status": "applied, waiting on organizer", "deadline": null}
+  ]
+}
