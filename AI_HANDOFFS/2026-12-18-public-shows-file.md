@@ -1,4 +1,4 @@
-# Public shows file, shows.json (Dec 18 2026)
+# Public shows file, shows.json (Dec 18 2026). REMOVED the same day
 
 | | |
 |---|---|
@@ -29,3 +29,11 @@ Refresh any time a show is added, moved, passed or closed.
 ## STILL OPEN
 
 - Nothing refreshes this on a schedule yet.
+
+## REMOVED (Dec 18 2026)
+
+Froggy, Dec 18: delete shows.json from the public site so show details stay private in his Drive.
+The Best Solution Shows widget reads the private sheet "Widget Feed - Best Solution Shows" in his
+Google Drive, filled by Chief's bots. Nothing read shows.json. The file is deleted and the daily
+refresh task that would have rewritten it is deleted too. Do not bring it back: one source, the sheet.
+The old copy is still in this repo's git history.
