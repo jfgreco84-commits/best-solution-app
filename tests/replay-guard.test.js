@@ -298,8 +298,9 @@ R.section('=== 7b. A SURVIVING LEDGER MUST NOT STOP A FROM-SCRATCH BUILD ===');
   chk('the app rebuilds the full show list, it does not come up empty',second.shows.length,n);
   chk('and every id is the SAME one this device used before',
     JSON.stringify(second.shows.map(sh=>sh.id).sort()),JSON.stringify(firstIds));
-  chk('every restoration was logged',
-    w.ctx.mrgLogRead().filter(x=>x.action==='identity-restored').length,n);
+  // The ledger log keeps its newest 50 lines (mrgLog), and the seed list passed 50 shows in v111.
+  chk('every restoration was logged (the log keeps its newest 50 lines)',
+    w.ctx.mrgLogRead().filter(x=>x.action==='identity-restored').length,Math.min(n,50));
   const k2=second.shows.map(sh=>w.ctx.mrgShowKey(sh.name,sh.startDate));
   chk('no duplicate name+date',k2.length,new Set(k2).size);
 }

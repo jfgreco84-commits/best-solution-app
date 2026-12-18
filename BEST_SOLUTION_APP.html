@@ -6,6 +6,10 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <title>Best Solution | Dot Dynasty LLC</title>
+<meta name="apple-mobile-web-app-title" content="Best Solution">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="apple-touch-icon" href="bestsolution-icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="bestsolution-icon-192.png">
   <style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
     :root{
@@ -553,7 +557,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v109';
+const APP_VERSION='v111';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -988,7 +992,9 @@ const MRG_SEED_RECORDS={
     'holly jolly christmas market','shop small sunday market','small business saturday market',
     'winter wonderland market','bridal expo the ten hotel','galentine s day market'],
   'royale_2027_v100':['dawat e iftaar ramadan bazaar shalimar day 1','dawat e iftaar ramadan bazaar shalimar day 2',
-    'iftaar suhoor night ramadan bazaar naperville','laylat al fitr chaand raat ramadan bazaar naperville']
+    'iftaar suhoor night ramadan bazaar naperville','laylat al fitr chaand raat ramadan bazaar naperville'],
+  'allentown_fair_2027_v110':['great allentown fair'],
+  'wedplan_madison_2027_v111':['wedplan show madison']
 };
 const MRG_SEED_MARKERS=Object.keys(MRG_SEED_RECORDS);
 
@@ -3065,6 +3071,26 @@ function applyOneTimeUpdates(d){
   if(!d._applied['fair_xmas_to_tj_v109']){
     try{ const r=fairXmasToTjV109(d); if(r&&r.done)d._applied['fair_xmas_to_tj_v109']=true; }
     catch(e){ console.error('fair_xmas_to_tj_v109',e); }
+  }
+
+  // v110 (Froggy, Dec 17): the 2027 Great Allentown Fair is BOOKED. Ag Hall
+  // corner booth 346, Wed Sep 1 to Mon Sep 6 2027 (Labor Day), Allentown PA.
+  // Booth $720. Deposit invoice 26-668 was $372.60, paid Dec 17 2026: the
+  // quoted half ($360) plus $12.60 the emails do not explain (it is exactly
+  // 3.5% of $360, so it reads like a card fee). The $12.60 is carried in the
+  // booth cost so the balance still reads $360, due May 15 2027.
+  if(!d._applied['allentown_fair_2027_v110']){
+    try{ allentownFair2027V110(d); d._applied['allentown_fair_2027_v110']=true; }
+    catch(e){ console.error('allentown_fair_2027_v110',e); }
+  }
+
+  // v111 (Froggy, Dec 18): the 2027 WedPlan Show in Madison is BOOKED. Sat Jan 9
+  // and Sun Jan 10 2027, Alliant Energy Center, booth 116. Booth $990, contract
+  // 3674. NO payment is recorded: the organizer reported the card was declined
+  // on Dec 18 2026, so the full $990 shows as owed until he logs the payment.
+  if(!d._applied['wedplan_madison_2027_v111']){
+    try{ wedplanMadison2027V111(d); d._applied['wedplan_madison_2027_v111']=true; }
+    catch(e){ console.error('wedplan_madison_2027_v111',e); }
   }
 
   // Supplier debt is a list of invoices. This is shape driven and idempotent,
@@ -8131,6 +8157,98 @@ function dec9UpdatesV108(d){
     if(total>0)out.push('tj paid '+total);
   }
   return out;
+}
+// v111: see the wedplan_madison_2027_v111 note in applyOneTimeUpdates. The repo is
+// public: the sales rep's name, email and phone, the organizer's street address
+// and the billing email stay out of the code. They are in the WedPlan emails.
+const WEDPLAN_V111={name:'WedPlan Show, Madison',loc:'Madison, WI',date:'2027-01-09',numDays:2,booth:990};
+const WEDPLAN_V111_NOTE='WEDPLAN SHOW 2027 (bridal show). STATUS: BOOKED Dec 18 2026, contract 3674. '
+  +'Sat Jan 9 and Sun Jan 10 2027. Alliant Energy Center, Madison WI. Booth 116, 10 x 10. Organizer: JOY Publications (WedPlan Madison). '
+  +'MONEY: booth $990.00. PAYMENT NOT RECORDED: the organizer reported the card was declined on Dec 18 2026. '
+  +'When the charge goes through, log it under Booth Payments with the real date. Not known yet if $990 is booth only or includes add-ons. '
+  +'HOURS: NOT KNOWN YET. Show hours and move-in times come with the move-in schedule from the organizer. Enter them in Edit Show. '
+  +'RULE: no booth teardown before 4:00 PM Sunday Jan 10. '
+  +'TO DO: (1) get the $990 paid and log it. (2) Paid invoice, exhibitor map and move-in schedule are coming from the organizer. '
+  +'TRAVEL: miles are left blank. Enter the real one-way miles in Edit Show. '
+  +'Contact: see the WedPlan emails.';
+function wedplanMadison2027V111(d){
+  d.shows=d.shows||[]; const A=WEDPLAN_V111;
+  const RE=/wed\s*plan/i, txt=s=>(s.name||'')+' '+(s.location||'')+' '+(s.notes||'');
+  const booking={id:'wedplan_madison_2027',showKey:'WEDPLAN-2027-01-09-MADISON',organizer:'JOY Publications (WedPlan Madison)',booth:'Booth 116, 10 x 10',
+    total:A.booth,depositPaid:0,balance:A.booth,contract:'3674',contractDate:'2026-12-18',
+    category:'Event / Vendor Booth Fees',status:'booked, payment not recorded',
+    todo:[{what:'Pay the $990 booth fee and log it',due:''},{what:'Get show hours and move-in times',due:''}]};
+  // A show he already typed in for WedPlan (inside that week) is adopted, not doubled.
+  let sh=d.shows.find(s=>s&&RE.test(txt(s))&&String(s.startDate||'')>='2027-01-04'&&String(s.startDate||'')<='2027-01-10');
+  if(!sh){
+    sh=buildPlannedShow({name:A.name,location:A.loc,startDate:A.date,numDays:A.numDays,boothCost:A.booth,miles:0});
+    sh.confirmed=true; sh.hoursVerified=false; sh.hoursNeedConfirm=true; sh.datesNeedConfirm=false;
+    sh.booking=booking; sh.notes=WEDPLAN_V111_NOTE;
+    mrgPushShow(d,sh,'wedplan_madison_2027_v111'); return 'added';
+  }
+  if(!sh.location)sh.location=A.loc;
+  if(!(parseFloat(sh.boothCost)>0))sh.boothCost=A.booth;
+  if(!sh.booking)sh.booking=booking;
+  if(sh.confirmed===false)sh.confirmed=true;
+  if((sh.notes||'').indexOf('WEDPLAN SHOW 2027')<0)sh.notes=(sh.notes?sh.notes+' ':'')+WEDPLAN_V111_NOTE;
+  return 'updated';
+}
+// v110: see the allentown_fair_2027_v110 note in applyOneTimeUpdates. The repo is
+// public: the organizer's name, email, phone and the payment transaction id stay
+// out of the code. They are in the Allentown emails.
+const ALLENTOWN_V110={name:'Great Allentown Fair',loc:'Allentown, PA',date:'2027-09-01',numDays:6,
+  booth:720,extra:12.60,paid:372.60,paidOn:'2026-12-17',inv:'26-668',balanceDue:'2027-05-15',cancelBy:'2027-01-01',
+  hours:[['16:00','22:00'],['12:00','22:00'],['12:00','22:00'],['12:00','22:00'],['12:00','22:00'],['12:00','21:00']]};
+const ALLENTOWN_V110_NOTE='GREAT ALLENTOWN FAIR 2027 (175th year). STATUS: BOOKED, DEPOSIT PAID Dec 17 2026. '
+  +'Ag Hall, corner booth 346, 10 x 10 (the fair can still move a booth). Allentown Fairgrounds, Allentown PA. '
+  +'HOURS (Eastern): Wed Sep 1 4pm to 10pm, Thu Sep 2 to Sun Sep 5 noon to 10pm, Mon Sep 6 Labor Day noon to 9pm. '
+  +'SETUP (anticipated): Mon Aug 30, Tue Aug 31, Wed Sep 1 by noon. TEARDOWN (anticipated): Mon Sep 6 after the 9pm close, and Tue Sep 7. '
+  +'Booth comes with one parking space and 30 amp power. '
+  +'MONEY: booth $720. Deposit invoice 26-668 for $372.60 PAID Dec 17 2026 = the quoted half, $360, plus $12.60 that the emails do not explain. '
+  +'$12.60 is exactly 3.5% of $360, so it looks like a card fee: NOT CONFIRMED. It is carried in the booth cost here ($732.60) so the balance reads $360.00. '
+  +'TO DO: (1) Jan 1 2027 CANCELLATION DEADLINE, last day to back out. '
+  +'(2) Contract comes from the fair in January 2027: sign and return it. '
+  +'(3) May 15 2027 BALANCE DUE IN FULL, $360 by the booth price, exact amount NOT CONFIRMED. Ask if check or ACH skips the fee, a card may add about $12.60 again. '
+  +'(4) Certificate of Insurance (COI), required, no due date given. '
+  +'(5) City of Allentown business license, required, no due date given. '
+  +'DONE: Vendor Spotlight photos and links sent Dec 16 2026 (deadline was Dec 21). '
+  +'TRAVEL: about 800 miles one way from Waterford, NOT a drive home every night show. Miles, gas and lodging are left blank: nothing is booked. Enter real numbers in Edit Show. '
+  +'PA sales tax: check what license the fair or the state needs before selling. '
+  +'Contact: see the Allentown Fair emails (concessions office).';
+function allentownFair2027V110(d){
+  d.shows=d.shows||[]; const A=ALLENTOWN_V110, pid='bp_allentown2027_deposit';
+  const RE=/allentown/i, txt=s=>(s.name||'')+' '+(s.location||'')+' '+(s.notes||'');
+  const pay={id:pid,amount:A.paid,date:A.paidOn,method:'',
+    note:'Deposit, invoice '+A.inv+', paid Dec 17 2026. $360.00 toward the $720 booth plus $12.60 on the invoice (looks like a 3.5% card fee, not confirmed). Balance due May 15 2027.'};
+  const booking={id:'allentown_2027',showKey:'ALLENTOWN-2027-09-01',organizer:'The Great Allentown Fair',booth:'Ag Hall, corner booth 346, 10 x 10',
+    total:A.booth,invoiceExtra:A.extra,depositPaid:A.paid,paidOn:A.paidOn,invoice:A.inv,balance:A.booth/2,balanceConfirmed:false,balanceDue:A.balanceDue,
+    cancelBy:A.cancelBy,setup:['2027-08-30','2027-08-31','2027-09-01'],teardown:['2027-09-06','2027-09-07'],
+    category:'Event / Vendor Booth Fees',status:'booked, deposit paid',
+    todo:[{what:'Cancellation deadline',due:A.cancelBy},{what:'Sign and return the contract',due:'2027-01'},
+      {what:'Balance due in full, amount to be confirmed',due:A.balanceDue},{what:'Certificate of Insurance (COI)',due:''},
+      {what:'City of Allentown business license',due:''}]};
+  const setHours=sh=>{ (sh.days||[]).forEach((day,i)=>{ const h=A.hours[i]; if(h&&!day.openTime&&!day.closeTime){ day.openTime=h[0]; day.closeTime=h[1]; } }); };
+  // A show he already typed in for the fair (any Allentown show inside fair week) is adopted, not doubled.
+  let sh=d.shows.find(s=>s&&RE.test(txt(s))&&String(s.startDate||'')>='2027-08-30'&&String(s.startDate||'')<='2027-09-06');
+  if(!sh){
+    sh=buildPlannedShow({name:A.name,location:A.loc,startDate:A.date,numDays:A.numDays,boothCost:A.booth+A.extra,miles:0,boothPayments:[pay]});
+    sh.confirmed=true; setHours(sh);
+    sh.hoursVerified=true; sh.hoursNeedConfirm=false; sh.datesNeedConfirm=false;
+    sh.depositDue=A.balanceDue; sh.booking=booking; sh.notes=ALLENTOWN_V110_NOTE;
+    mrgPushShow(d,sh,'allentown_fair_2027_v110'); return 'added';
+  }
+  if(!sh.location)sh.location=A.loc;
+  const bp=sh.boothPayments=sh.boothPayments||[];
+  // A deposit already on the show (his own entry) is never added to.
+  if(!bp.some(p=>p&&(p.id===pid||(parseFloat(p.amount)||0)>0.005))){
+    bp.push(pay); if(!(parseFloat(sh.boothCost)>0))sh.boothCost=A.booth+A.extra; }
+  else if(!(parseFloat(sh.boothCost)>0))sh.boothCost=A.booth;
+  if(sh.startDate===A.date&&(sh.days||[]).length===A.numDays)setHours(sh);
+  if(!sh.depositDue)sh.depositDue=A.balanceDue;
+  if(!sh.booking)sh.booking=booking;
+  if(sh.confirmed===false)sh.confirmed=true;
+  if((sh.notes||'').indexOf('invoice 26-668')<0&&(sh.notes||'').indexOf('GREAT ALLENTOWN FAIR 2027')<0)sh.notes=(sh.notes?sh.notes+' ':'')+ALLENTOWN_V110_NOTE;
+  return 'updated';
 }
 // v109: see the fair_xmas_to_tj_v109 note in applyOneTimeUpdates.
 function fairXmasToTjV109(d){
