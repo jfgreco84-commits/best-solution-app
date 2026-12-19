@@ -557,7 +557,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v111';
+const APP_VERSION='v112';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -3091,6 +3091,17 @@ function applyOneTimeUpdates(d){
   if(!d._applied['wedplan_madison_2027_v111']){
     try{ wedplanMadison2027V111(d); d._applied['wedplan_madison_2027_v111']=true; }
     catch(e){ console.error('wedplan_madison_2027_v111',e); }
+  }
+
+  // v112 (Froggy, Dec 18, from his handwritten pack sheet): Holiday Faire at the
+  // Square, Aurora, Sat Dec 19 and Sun Dec 20 2026. What he packed from the garage:
+  //   32oz 22 · 16oz 20 · 8oz 48 · 2oz 66 · C5-S 80 · C5-L 35 (sheet says "C5X") · no sets
+  // Does exactly what Pack for Show does (garage down, packed, day 1 opening
+  // count, prices frozen, show started). Never packs twice: a show that is
+  // already packed or started is left alone.
+  if(!d._applied['faire_square_pack_v112']){
+    try{ if(faireSquarePackV112(d).done)d._applied['faire_square_pack_v112']=true; }
+    catch(e){ console.error('faire_square_pack_v112',e); }
   }
 
   // Supplier debt is a list of invoices. This is shape driven and idempotent,
@@ -8192,6 +8203,30 @@ function wedplanMadison2027V111(d){
   if(sh.confirmed===false)sh.confirmed=true;
   if((sh.notes||'').indexOf('WEDPLAN SHOW 2027')<0)sh.notes=(sh.notes?sh.notes+' ':'')+WEDPLAN_V111_NOTE;
   return 'updated';
+}
+// v112: see the faire_square_pack_v112 note in applyOneTimeUpdates.
+function faireSquarePackV112(d){
+  const PACK={'32oz':22,'16oz':20,'8oz':48,'2oz':66,c5s:80,c5l:35,set:0};
+  const sh=(d.shows||[]).find(x=>x&&!x.passed&&x.startDate==='2026-12-19'&&/faire? (at|on) the square/i.test(x.name||''));
+  if(!sh)return {done:false,reason:'show not on this device yet'};
+  if(sh.status!=='planned'||sh.packedInventory)return {done:true,skipped:true,reason:'already packed or started'};
+  const n=v=>parseInt(v)||0, pk={}, log=[], short=[];
+  d.inventory=d.inventory||{};
+  SKUS.forEach(s=>{ const q=PACK[s.key]||0, have=n(d.inventory[s.key]); pk[s.key]=q;
+    if(have<q)short.push(s.short+' needed '+q+', garage showed '+have);
+    d.inventory[s.key]=Math.max(0,have-q);
+    if(q)log.push(s.short+' '+q+' (garage '+have+'→'+d.inventory[s.key]+')'); });
+  sh.status='active'; sh.packedInventory={...pk};
+  if(!truckMode(sh)&&sh.days&&sh.days[0])sh.days[0].morningCount={...pk};
+  if(!sh.prices)sh.prices=JSON.parse(JSON.stringify(d.prices||{}));
+  const total=SKUS.reduce((t,s)=>t+pk[s.key],0);
+  const note='Packed from the garage Dec 18 (v112, from Froggy\'s pack sheet): '+SKUS.filter(s=>pk[s.key]).map(s=>s.short+' '+pk[s.key]).join(' · ')+' = '+total+' units. No sets.';
+  sh.notes=(sh.notes?sh.notes+' ':'')+note;
+  const ts=new Date().toISOString();
+  invLogPush(sh,{ts,di:0,date:(sh.days&&sh.days[0]&&sh.days[0].date)||'',type:'🎒 Packed from garage (v112)',changes:log.concat(short.length?['⚠️ Garage count was short, set to 0: '+short.join('; ')]:[]),by:'owner'});
+  auditState(d).log.push({ts,showId:sh.id,show:sh.name,type:'pack',msg:'Holiday Faire at the Square packed (v112): '+total+' units from the garage'+(short.length?'; garage was short on '+short.join('; '):'')+'.'});
+  try{ _garageWhy='🎒 Pack for '+sh.name+' (v112)'; }catch(e){}
+  return {done:true,pk,short};
 }
 // v110: see the allentown_fair_2027_v110 note in applyOneTimeUpdates. The repo is
 // public: the organizer's name, email, phone and the payment transaction id stay
