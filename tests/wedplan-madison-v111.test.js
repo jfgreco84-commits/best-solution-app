@@ -41,5 +41,5 @@ R.section('3. Typed in by hand first: adopted, not doubled');
   chk('3c. blanks filled: place, booking',[s.location,!!s.booking],['Madison, WI',true]); }
 
 R.section('4. Version');
-chk('4a. app is v111',ctx.APP_VERSION,'v111');
+chk('4a. app is v111 or later',parseInt(ctx.APP_VERSION.slice(1),10)>=111,true);
 R.done();

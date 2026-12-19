@@ -1,6 +1,8 @@
 # LATEST
 
-**NEWEST: [v111 WedPlan Show Madison 2027 booked, Dec 18 2026](2026-12-18-v111-wedplan-madison.md)** (Sat Jan 9 and Sun Jan 10 2027, Alliant Energy Center, booth 116, booth $990, NO payment recorded: organizer reported the card declined Dec 18; hours and move-in not known yet)
+**NEWEST: [v112 Holiday Faire at the Square packed, Dec 19 2026](2026-12-19-v112-faire-square-pack.md)** (Dec 19 and 20, Aurora; packed from the garage per Froggy's sheet: 32oz 22, 16oz 20, 8oz 48, 2oz 66, C5-S 80, C5-L 35 = 271 units, no sets; "C5X" on the sheet read as C5-L)
+
+**Previous: [v111 WedPlan Show Madison 2027 booked, Dec 18 2026](2026-12-18-v111-wedplan-madison.md)** (Sat Jan 9 and Sun Jan 10 2027, Alliant Energy Center, booth 116, booth $990, NO payment recorded: organizer reported the card declined Dec 18; hours and move-in not known yet)
 
 **Previous: [v110 Great Allentown Fair 2027 booked, Dec 17 2026](2026-12-17-v110-allentown-fair.md)** (Sep 1 to 6 2027, Ag Hall corner booth 346, booth $720; deposit invoice 26-668 $372.60 paid Dec 17, $12.60 of it looks like a card fee, not confirmed; $360 balance due May 15 2027; Jan 1 cancel deadline, COI and Allentown license in the notes)
 
