@@ -557,7 +557,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v114';
+const APP_VERSION='v115';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -3119,6 +3119,16 @@ function applyOneTimeUpdates(d){
   if(!d._applied['faire_square_sat_square_v114']){
     try{ if(faireSquareSatSquareV114(d).done)d._applied['faire_square_sat_square_v114']=true; }
     catch(e){ console.error('faire_square_sat_square_v114',e); }
+  }
+
+  // v115 (Froggy, Dec 20, from his screenshot after packing up early): Holiday Faire
+  // at the Square, Sunday Dec 20 final count:
+  //   32oz 20 · 16oz 19 · 8oz 36 · 2oz 41 · C5-S 56 · C5-L 24 · Small Sets 16
+  // Sunday cash $80, Square $110. Fills blanks only. Does NOT end the show: where
+  // the leftover goes (garage or TJ) is his call on the close screen.
+  if(!d._applied['faire_square_day2_v115']){
+    try{ if(faireSquareDay2V115(d).done)d._applied['faire_square_day2_v115']=true; }
+    catch(e){ console.error('faire_square_day2_v115',e); }
   }
 
   // Supplier debt is a list of invoices. This is shape driven and idempotent,
@@ -8220,6 +8230,26 @@ function wedplanMadison2027V111(d){
   if(sh.confirmed===false)sh.confirmed=true;
   if((sh.notes||'').indexOf('WEDPLAN SHOW 2027')<0)sh.notes=(sh.notes?sh.notes+' ':'')+WEDPLAN_V111_NOTE;
   return 'updated';
+}
+// v115: see the faire_square_day2_v115 note in applyOneTimeUpdates. Fills blanks only.
+function faireSquareDay2V115(d){
+  const COUNT={'32oz':20,'16oz':19,'8oz':36,'2oz':41,c5s:56,c5l:24,set:16}, CASH=80, SQUARE=110;
+  const sh=(d.shows||[]).find(x=>x&&!x.passed&&x.startDate==='2026-12-19'&&/faire? (at|on) the square/i.test(x.name||''));
+  if(!sh)return {done:false,reason:'show not on this device yet'};
+  const d2=(sh.days||[])[1];
+  if(!sh.packedInventory||!d2||!d2.morningCount)return {done:false,reason:'Sunday has no opening count yet'};
+  if(hasBooths(sh)||d2.locked)return {done:true,skipped:true,reason:'booths or locked'};
+  const ts=new Date().toISOString(), did=[], left=[];
+  if(!d2.eveningCount){ d2.eveningCount={...COUNT}; d2.eveningAt=ts; did.push('Sunday final count');
+    invLogPush(sh,{ts,di:1,date:d2.date||'',type:'evening count (v115)',changes:SKUS.map(s=>s.short+':—→'+(COUNT[s.key]||0)),by:'owner'}); }
+  else left.push('Sunday final count was already in');
+  d2.payments=d2.payments||{};
+  if(!(calcPmt(d2.payments)>0)){ d2.payments.cash=CASH; d2.payments.square=SQUARE; did.push('Sunday cash $'+CASH+' and Square $'+SQUARE); }
+  else left.push('Sunday money was already in');
+  if(!did.length)return {done:true,skipped:true,left};
+  sh.notes=(sh.notes?sh.notes+' ':'')+'Sunday Dec 20 final count (v115, from Froggy): '+SKUS.filter(s=>COUNT[s.key]).map(s=>s.short+' '+COUNT[s.key]).join(' · ')+'. Sunday cash $'+CASH+', Square $'+SQUARE+'. Packed up early, very slow show.';
+  auditState(d).log.push({ts,showId:sh.id,show:sh.name,type:'count',msg:'Holiday Faire at the Square (v115): filled in '+did.join(', ')+(left.length?'. Left alone: '+left.join(', '):'')+'.'});
+  return {done:true,did,left};
 }
 // v114: see the faire_square_sat_square_v114 note in applyOneTimeUpdates.
 function faireSquareSatSquareV114(d){
