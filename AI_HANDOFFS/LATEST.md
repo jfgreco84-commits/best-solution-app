@@ -1,6 +1,8 @@
 # LATEST
 
-**NEWEST: [v112 Holiday Faire at the Square packed, Dec 19 2026](2026-12-19-v112-faire-square-pack.md)** (Dec 19 and 20, Aurora; packed from the garage per Froggy's sheet: 32oz 22, 16oz 20, 8oz 48, 2oz 66, C5-S 80, C5-L 35 = 271 units, no sets; "C5X" on the sheet read as C5-L)
+**NEWEST: [v113 Holiday Faire at the Square Saturday count, Dec 20 2026](2026-12-20-v113-faire-square-day1.md)** (Sat night = Sun opening: 32oz 20, 16oz 19, 8oz 38, 2oz 41, C5-S 56, C5-L 27, SET 22 built at the booth; sold 26 units, $424 at show prices; cash $110; Square NOT entered, not read)
+
+**Previous: [v112 Holiday Faire at the Square packed, Dec 19 2026](2026-12-19-v112-faire-square-pack.md)** (Dec 19 and 20, Aurora; packed from the garage per Froggy's sheet: 32oz 22, 16oz 20, 8oz 48, 2oz 66, C5-S 80, C5-L 35 = 271 units, no sets; "C5X" on the sheet read as C5-L)
 
 **Previous: [v111 WedPlan Show Madison 2027 booked, Dec 18 2026](2026-12-18-v111-wedplan-madison.md)** (Sat Jan 9 and Sun Jan 10 2027, Alliant Energy Center, booth 116, booth $990, NO payment recorded: organizer reported the card declined Dec 18; hours and move-in not known yet)
 

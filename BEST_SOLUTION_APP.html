@@ -557,7 +557,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v112';
+const APP_VERSION='v113';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -3102,6 +3102,16 @@ function applyOneTimeUpdates(d){
   if(!d._applied['faire_square_pack_v112']){
     try{ if(faireSquarePackV112(d).done)d._applied['faire_square_pack_v112']=true; }
     catch(e){ console.error('faire_square_pack_v112',e); }
+  }
+
+  // v113 (Froggy, Dec 20, from the show): Holiday Faire at the Square, what was on
+  // the table Saturday night and again Sunday morning:
+  //   32oz 20 · 16oz 19 · 8oz 38 · 2oz 41 · C5-S 56 · C5-L 27 · Small Sets 22
+  // The 22 sets were built at the booth from the 2oz and C5-S he brought (v97 rule).
+  // Saturday cash $110. Square is NOT set here: it was not read. Fills blanks only.
+  if(!d._applied['faire_square_day1_v113']){
+    try{ if(faireSquareDay1V113(d).done)d._applied['faire_square_day1_v113']=true; }
+    catch(e){ console.error('faire_square_day1_v113',e); }
   }
 
   // Supplier debt is a list of invoices. This is shape driven and idempotent,
@@ -8203,6 +8213,37 @@ function wedplanMadison2027V111(d){
   if(sh.confirmed===false)sh.confirmed=true;
   if((sh.notes||'').indexOf('WEDPLAN SHOW 2027')<0)sh.notes=(sh.notes?sh.notes+' ':'')+WEDPLAN_V111_NOTE;
   return 'updated';
+}
+// v113: see the faire_square_day1_v113 note in applyOneTimeUpdates. Fills blanks only:
+// a night count, a Sunday opening count or Saturday cash he already typed is left alone.
+function faireSquareDay1V113(d){
+  const COUNT={'32oz':20,'16oz':19,'8oz':38,'2oz':41,c5s:56,c5l:27,set:22}, CASH=110;
+  const sh=(d.shows||[]).find(x=>x&&!x.passed&&x.startDate==='2026-12-19'&&/faire? (at|on) the square/i.test(x.name||''));
+  if(!sh)return {done:false,reason:'show not on this device yet'};
+  const d1=(sh.days||[])[0], d2=(sh.days||[])[1];
+  if(!sh.packedInventory||!d1||!d1.morningCount)return {done:false,reason:'show not packed yet'};
+  if(hasBooths(sh))return {done:true,skipped:true,reason:'show has booths'};
+  const ts=new Date().toISOString(), did=[], left=[];
+  const txt=c=>SKUS.filter(s=>c[s.key]).map(s=>s.short+' '+c[s.key]).join(' · ');
+  if(d1.locked)left.push('Saturday is locked');
+  else{
+    if(!d1.eveningCount){ d1.eveningCount={...COUNT}; d1.eveningAt=ts; did.push('Saturday night count');
+      invLogPush(sh,{ts,di:0,date:d1.date||'',type:'evening count (v113)',changes:SKUS.map(s=>s.short+':—→'+(COUNT[s.key]||0)),by:'owner'}); }
+    else left.push('Saturday night count was already in');
+    d1.payments=d1.payments||{};
+    if(!(calcPmt(d1.payments)>0)){ d1.payments.cash=CASH; did.push('Saturday cash $'+CASH); }
+    else left.push('Saturday money was already in');
+  }
+  if(d2&&!d2.locked){
+    if(!d2.morningCount||d2.morningSeeded){ d2.morningCount={...COUNT}; delete d2.morningSeeded; did.push('Sunday opening count');
+      invLogPush(sh,{ts,di:1,date:d2.date||'',type:'morning count (v113)',changes:SKUS.map(s=>s.short+':—→'+(COUNT[s.key]||0)),by:'owner'}); }
+    else left.push('Sunday opening count was already in');
+  }
+  if(!did.length)return {done:true,skipped:true,left};
+  const note='Saturday Dec 19 count (v113, from Froggy Dec 20): '+txt(COUNT)+'. The 22 Small Sets were built at the booth from the 2oz and C5-S. Saturday cash $'+CASH+'. Square for Saturday is not entered yet.';
+  sh.notes=(sh.notes?sh.notes+' ':'')+note;
+  auditState(d).log.push({ts,showId:sh.id,show:sh.name,type:'count',msg:'Holiday Faire at the Square (v113): filled in '+did.join(', ')+(left.length?'. Left alone: '+left.join(', '):'')+'.'});
+  return {done:true,did,left};
 }
 // v112: see the faire_square_pack_v112 note in applyOneTimeUpdates.
 function faireSquarePackV112(d){
