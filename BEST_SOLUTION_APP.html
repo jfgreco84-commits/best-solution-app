@@ -557,7 +557,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v113';
+const APP_VERSION='v114';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -3112,6 +3112,13 @@ function applyOneTimeUpdates(d){
   if(!d._applied['faire_square_day1_v113']){
     try{ if(faireSquareDay1V113(d).done)d._applied['faire_square_day1_v113']=true; }
     catch(e){ console.error('faire_square_day1_v113',e); }
+  }
+
+  // v114 (Froggy, Dec 20): Holiday Faire at the Square, Saturday Dec 19 Square sales
+  // were $350. Sets it only where Saturday's Square is still blank.
+  if(!d._applied['faire_square_sat_square_v114']){
+    try{ if(faireSquareSatSquareV114(d).done)d._applied['faire_square_sat_square_v114']=true; }
+    catch(e){ console.error('faire_square_sat_square_v114',e); }
   }
 
   // Supplier debt is a list of invoices. This is shape driven and idempotent,
@@ -8213,6 +8220,22 @@ function wedplanMadison2027V111(d){
   if(sh.confirmed===false)sh.confirmed=true;
   if((sh.notes||'').indexOf('WEDPLAN SHOW 2027')<0)sh.notes=(sh.notes?sh.notes+' ':'')+WEDPLAN_V111_NOTE;
   return 'updated';
+}
+// v114: see the faire_square_sat_square_v114 note in applyOneTimeUpdates.
+function faireSquareSatSquareV114(d){
+  const SQUARE=350;
+  const sh=(d.shows||[]).find(x=>x&&!x.passed&&x.startDate==='2026-12-19'&&/faire? (at|on) the square/i.test(x.name||''));
+  if(!sh)return {done:false,reason:'show not on this device yet'};
+  const d1=(sh.days||[])[0];
+  if(!sh.packedInventory||!d1)return {done:false,reason:'show not packed yet'};
+  if(hasBooths(sh)||d1.locked)return {done:true,skipped:true,reason:'booths or locked'};
+  d1.payments=d1.payments||{};
+  if(parseFloat(d1.payments.square)>0)return {done:true,skipped:true,reason:'Square already in'};
+  d1.payments.square=SQUARE;
+  const ts=new Date().toISOString();
+  sh.notes=(sh.notes||'').replace(' Square for Saturday is not entered yet.','')+' Saturday Dec 19 Square $'+SQUARE+' (v114, from Froggy Dec 20).';
+  auditState(d).log.push({ts,showId:sh.id,show:sh.name,type:'money',msg:'Holiday Faire at the Square (v114): Saturday Square set to $'+SQUARE+'.'});
+  return {done:true,set:SQUARE};
 }
 // v113: see the faire_square_day1_v113 note in applyOneTimeUpdates. Fills blanks only:
 // a night count, a Sunday opening count or Saturday cash he already typed is left alone.
