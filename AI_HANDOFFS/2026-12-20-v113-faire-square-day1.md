@@ -32,7 +32,7 @@ One-time step `faireSquareDay1V113(d)`, after the v112 pack:
 - Saturday cash $110.
 - The v97 rule reads the 22 sets as built from 2oz + C5-S, not sold. No "made today" number is set, so sets built and sold Saturday (if any) are not counted.
 - Saturday at the show's frozen prices (32oz $25, 16oz $20, 8oz $15, 2oz $8, C5-S $10, C5-L $20): **$424**. With $110 cash in, the app shows **$314 short** until Square is entered.
-- Saturday bottle COGS: $115.75.
+- Saturday bottle COGS: $103.57 at the app's bottle costs on the Dec 16 cloud copy (32oz 4.50, 16oz 3.75, 8oz 3.25, 2oz 2.00, C5-S 2.80, C5-L 5.84).
 
 ## NOT DONE: SQUARE
 
