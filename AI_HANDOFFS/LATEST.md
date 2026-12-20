@@ -1,6 +1,8 @@
 # LATEST
 
-**NEWEST: [v114 Holiday Faire at the Square Saturday Square $350, Dec 20 2026](2026-12-20-v114-faire-square-sat-square.md)** (Saturday collected $460 = $110 cash + $350 Square, against $424 of product at show prices: $36 over, not explained yet)
+**NEWEST: [v115 Holiday Faire at the Square Sunday final count, Dec 20 2026](2026-12-20-v115-faire-square-day2.md)** (Sun final 32oz 20, 16oz 19, 8oz 36, 2oz 41, C5-S 56, C5-L 24, SET 16; Sunday $80 cash + $110 Square; weekend 37 units, $650 collected vs $634 of product; show NOT ended, leftover destination is Froggy's pick)
+
+**Previous: [v114 Holiday Faire at the Square Saturday Square $350, Dec 20 2026](2026-12-20-v114-faire-square-sat-square.md)** (Saturday collected $460 = $110 cash + $350 Square, against $424 of product at show prices: $36 over, not explained yet)
 
 **Previous: [v113 Holiday Faire at the Square Saturday count, Dec 20 2026](2026-12-20-v113-faire-square-day1.md)** (Sat night = Sun opening: 32oz 20, 16oz 19, 8oz 38, 2oz 41, C5-S 56, C5-L 27, SET 22 built at the booth; sold 26 units, $424 at show prices; cash $110; Square NOT entered, not read)
 
