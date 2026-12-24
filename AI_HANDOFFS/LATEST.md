@@ -1,6 +1,8 @@
 # LATEST
 
-**NEWEST: [v115 Holiday Faire at the Square Sunday final count, Dec 20 2026](2026-12-20-v115-faire-square-day2.md)** (Sun final 32oz 20, 16oz 19, 8oz 36, 2oz 41, C5-S 56, C5-L 24, SET 16; Sunday $80 cash + $110 Square; weekend 37 units, $650 collected vs $634 of product; show NOT ended, leftover destination is Froggy's pick)
+**NEWEST: [v116 Stock buckets + Dec 23 count, Dec 24 2026](2026-12-24-v116-stock-buckets.md)** (Stock now has Garage, Truck, TJ, Batman, Martone and a Final tally; on hand 1,117 loose bottles + 25 sets; Martone owes C5-S 194, C5-L 81 in refills; applies when merged)
+
+**Previous: [v115 Holiday Faire at the Square Sunday final count, Dec 20 2026](2026-12-20-v115-faire-square-day2.md)** (Sun final 32oz 20, 16oz 19, 8oz 36, 2oz 41, C5-S 56, C5-L 24, SET 16; Sunday $80 cash + $110 Square; weekend 37 units, $650 collected vs $634 of product; show NOT ended, leftover destination is Froggy's pick)
 
 **Previous: [v114 Holiday Faire at the Square Saturday Square $350, Dec 20 2026](2026-12-20-v114-faire-square-sat-square.md)** (Saturday collected $460 = $110 cash + $350 Square, against $424 of product at show prices: $36 over, not explained yet)
 
