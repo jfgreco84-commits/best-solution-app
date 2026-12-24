@@ -557,7 +557,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v117';
+const APP_VERSION='v118';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -5327,10 +5327,13 @@ function bmSeedHistory(d){
   return true;
 }
 // v116: batmanBorrow > 0 is what Froggy owes him, < 0 is what he owes Froggy.
-function bmSplit(){ const b=bmInv(); let he=0,you=0; SKUS.forEach(s=>{const q=parseInt(b[s.key])||0; if(q<0)he-=q; else you+=q;}); return {he,you}; }
+function bmSplit(){ const b=bmInv(); let he=0,you=0,heCost=0,heSell=0,youCost=0,youSell=0; SKUS.forEach(s=>{const q=parseInt(b[s.key])||0,n=Math.abs(q),c=n*getCost(s.key),p=n*getP(s.key); if(q<0){he+=n;heCost+=c;heSell+=p;} else {you+=n;youCost+=c;youSell+=p;}}); return {he,you,heCost,heSell,youCost,youSell}; }
+// v118 (Froggy, Dec 24 2026): cost of goods and total potential sell price under each number, live from the app's costs and prices.
+function bmMoneyHTML(cost,sell){ const R=(l,v)=>`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;column-gap:6px;font-size:12px;padding:2px 0"><span style="color:var(--muted)">${l}</span><b>${fmt(v)}</b></div>`;
+  return `<div style="margin:4px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--border)">${R('Cost of goods',cost)}${R('Potential sell',sell)}</div>`; }
 function bmSplitHTML(){ const b=bmInv(), x=bmSplit(), L=(neg)=>SKUS.filter(s=>{const q=parseInt(b[s.key])||0;return neg?q<0:q>0;}).map(s=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span>${s.short}</span><b>${Math.abs(parseInt(b[s.key]))}</b></div>`).join('')||'<div style="font-size:12px;color:var(--muted)">nothing</div>';
-  return `<div class="g2" style="margin-bottom:8px"><div class="card" style="margin:0;border-color:rgba(79,195,247,0.4)"><div style="font-size:11px;font-weight:800;color:#7EB8F7;text-transform:uppercase">He owes you</div><div style="font-size:26px;font-weight:900;color:#7EB8F7">${x.he}</div>${L(true)}</div>
-    <div class="card" style="margin:0;border-color:var(--red)"><div style="font-size:11px;font-weight:800;color:var(--red);text-transform:uppercase">You owe him</div><div style="font-size:26px;font-weight:900;color:var(--red)">${x.you}</div>${L(false)}</div></div>`; }
+  return `<div class="g2" style="margin-bottom:8px"><div class="card" style="margin:0;border-color:rgba(79,195,247,0.4)"><div style="font-size:11px;font-weight:800;color:#7EB8F7;text-transform:uppercase">He owes you</div><div style="font-size:26px;font-weight:900;color:#7EB8F7">${x.he}</div>${bmMoneyHTML(x.heCost,x.heSell)}${L(true)}</div>
+    <div class="card" style="margin:0;border-color:var(--red)"><div style="font-size:11px;font-weight:800;color:var(--red);text-transform:uppercase">You owe him</div><div style="font-size:26px;font-weight:900;color:var(--red)">${x.you}</div>${bmMoneyHTML(x.youCost,x.youSell)}${L(false)}</div></div>`; }
 function secBatman(){
   const b=bmInv(); const units=bmBottles(), cost=bmCost(), retail=bmRetail();
   let h=bmSplitHTML()+`<div class="card bb">
