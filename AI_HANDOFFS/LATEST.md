@@ -1,6 +1,6 @@
 # LATEST
 
-**NEWEST: [v118 Batman cost and sell totals, Dec 24 2026](2026-12-24-v118-batman-money.md)** (display only)
+**NEWEST: [v118 Batman cost and sell totals, Martone in Everything, Dec 24 2026](2026-12-24-v118-batman-money.md)** (display only)
 
 **Before that: [v117 WedPlan Madison booth paid, Dec 24 2026](2026-12-24-v117-wedplan-paid.md)** ($990 logged, dated Dec 22; receipt not on file)
 
