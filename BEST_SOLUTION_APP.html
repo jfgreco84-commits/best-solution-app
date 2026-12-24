@@ -3140,7 +3140,7 @@ function applyOneTimeUpdates(d){
     catch(e){ console.error('stock_count_dec23_v116',e); }
   }
 
-  // v117 (Froggy, Dec 22 and Dec 23 2026: "It's paid"): the WedPlan Madison booth, $990.
+  // v117 (Froggy, Dec 22 and Dec 23 2026: "It's paid"): the WedPlan Madison booth, $990, and show hours.
   // The card was declined Dec 18, then it went through. No receipt seen, so the date is the
   // day he first said it was paid. A payment he already logged himself is never doubled.
   if(!d._applied['wedplan_paid_v117']){
@@ -8339,12 +8339,16 @@ function wedplanPaidV117(d){
   const add=owed>0&&!bp.some(x=>x&&x.id==='bp_wedplan2027_paid');
   if(add)bp.push({id:'bp_wedplan2027_paid',amount:owed/100,date:'2026-12-22',note:'Booth paid in full (Froggy). Logged on the day he said it was paid; receipt and exact charge date not on file.'});
   if(sh.booking){ sh.booking.status='booked, paid in full'; sh.booking.balance=0; sh.booking.depositPaid=sh.booking.total;
-    if(Array.isArray(sh.booking.todo))sh.booking.todo=sh.booking.todo.filter(x=>!/booth fee/i.test((x&&x.what)||'')); }
+    if(Array.isArray(sh.booking.todo))sh.booking.todo=sh.booking.todo.filter(x=>!/booth fee/i.test((x&&x.what)||'')).map(x=>/show hours/i.test((x&&x.what)||'')?{...x,what:'Get move-in times'}:x); }
+  // Hours from the organizer's own show page (11 AM to 4 PM both days). Hours he typed himself stay.
+  let hrs=0; (sh.days||[]).forEach(y=>{ if(y&&!y.openTime&&!y.closeTime){ y.openTime='11:00'; y.closeTime='16:00'; hrs++; } });
+  if(hrs){ if(!sh.openTime&&!sh.closeTime){ sh.openTime='11:00'; sh.closeTime='16:00'; } sh.hoursVerified=true; sh.hoursNeedConfirm=false; }
   sh.notes=(sh.notes||'')
     .replace('PAYMENT NOT RECORDED: the organizer reported the card was declined on Dec 18 2026. When the charge goes through, log it under Booth Payments with the real date.','PAID IN FULL (Froggy, Dec 22 2026). The card was declined on Dec 18, then it went through.')
+    .replace('HOURS: NOT KNOWN YET. Show hours and move-in times come with the move-in schedule from the organizer. Enter them in Edit Show.','HOURS: 11 AM to 4 PM both days, from the organizer website. Move-in times not known yet.')
     .replace('(1) get the $990 paid and log it. (2) Paid invoice','Paid invoice');
   if(add)auditState(d).log.push({ts:new Date().toISOString(),showId:sh.id,show:sh.name,type:'money',msg:'WedPlan Madison booth logged as paid in full, $'+(owed/100)+' (v117, from Froggy).'});
-  return {done:true,added:add?owed/100:0};
+  return {done:true,added:add?owed/100:0,hours:hrs};
 }
 // v116: see the stock_count_dec23_v116 note in applyOneTimeUpdates.
 const STOCK_COUNT_DEC23={at:'2026-12-24T04:46:00.000Z',
