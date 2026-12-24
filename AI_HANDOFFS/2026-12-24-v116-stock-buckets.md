@@ -43,8 +43,24 @@ Plus = they owe Froggy, minus = he owes them. 1,142 = 1,117 loose bottles + 25 w
 
 ## STILL OPEN
 
-- Garage plus truck is below the app by C5-S 192, C5-L 44, 2oz 3 and SET 12, and above it by 16oz 20 and 8oz 13.
-  32oz is even. The refills sent to Martone (C5-S 194, C5-L 81) were never logged, which likely explains C5-S.
+- Second audit (Dec 23, late): the photo was re-read against the loaded count, the tally was redone outside the app and
+  Batman's balance was replayed from his Oct 26 note. All agree.
+- Garage plus truck against the old app count, and what explains it:
+
+| Size | Gap | Explained | Left over |
+|---|---|---|---|
+| 32oz | 0 | | 0 |
+| 16oz | +20 | Batman's 20 on Oct 28 | 0 |
+| 8oz | +13 | Batman's 15 on Oct 28 | −2 |
+| 2oz | −3 | | −3 |
+| C5-S | −192 | 194 sent to Martone | +2 |
+| C5-L | −44 | Batman's 41 on Oct 28, 81 sent to Martone | −4 |
+| SET | −12 | not explained | −12 |
+
+- Likely cause of the Oct 28 part: the Batman balance was changed with Set Exact Count, which never touches the garage,
+  so 20 / 15 / 41 were not added. The Dec 3 return then came out of the garage. Inferred from the logs, not confirmed.
+- Open: 12 small sets. Ask Froggy whether TJ has them or they were sold and not logged.
+- TJ and Batman on the sheet equal the app exactly, so they may be copied from it and not a fresh count.
 - Settled: C5-L is 81 for both Batman and Martone. Froggy confirmed Martone's 81 (what he sent him).
 - Pack for Show still takes from the garage only: move truck stock Back to garage first.
 - Older failures on main, same checks before and after: `gas-area-v93`, `passed-not-doing`, `product-debt-invoices`.
