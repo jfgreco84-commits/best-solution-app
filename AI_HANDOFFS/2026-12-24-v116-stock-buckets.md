@@ -45,6 +45,6 @@ Plus = they owe Froggy, minus = he owes them. 1,142 = 1,117 loose bottles + 25 w
 
 - Garage plus truck is below the app by C5-S 192, C5-L 44, 2oz 3 and SET 12, and above it by 16oz 20 and 8oz 13.
   32oz is even. The refills sent to Martone (C5-S 194, C5-L 81) were never logged, which likely explains C5-S.
-- C5-L is 81 for both Batman and Martone. Batman's is confirmed by the app. Froggy to confirm Martone's.
+- Settled: C5-L is 81 for both Batman and Martone. Froggy confirmed Martone's 81 (what he sent him).
 - Pack for Show still takes from the garage only: move truck stock Back to garage first.
 - Older failures on main, same checks before and after: `gas-area-v93`, `passed-not-doing`, `product-debt-invoices`.
