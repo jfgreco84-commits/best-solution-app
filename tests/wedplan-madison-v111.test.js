@@ -17,7 +17,7 @@ R.section('1. The show on a full load');
   chk('1c. day labels Jan 9 and Jan 10',s.dates,['Jan 9','Jan 10']);
   chk('1d. booked: confirmed, planned',[s.confirmed,s.status],[true,'planned']);
   chk('1e. hours flagged as not confirmed',[s.hoursNeedConfirm,s.hoursVerified],[true,false]);
-  chk('1f. booth $990, nothing paid, $990 owed',[s.boothCost,paid(s),Math.round(ctx.boothBalance(s)*100)/100],[990,0,990]);
+  chk('1f. booth $990, paid in full since v117',[s.boothCost,paid(s),Math.round(ctx.boothBalance(s)*100)/100],[990,990,0]);
   chk('1g. miles blank',s.miles,0);
   chk('1h. notes: booth 116, contract, declined, 4:00 PM rule',[/Booth 116/,/contract 3674/,/declined/,/4:00 PM Sunday/].map(r=>r.test(s.notes)),[true,true,true,true]);
   chk('1i. no em dashes in notes',/—/.test(s.notes),false);
@@ -29,7 +29,7 @@ R.section('2. Reloads never duplicate');
   delete d._applied['wedplan_madison_2027_v111']; ctx.applyOneTimeUpdates(d);
   const L=find(d);
   chk('2a. still one show',L.length,1);
-  chk('2b. still no payment',paid(L[0]),0);
+  chk('2b. paid once, not doubled (v117)',paid(L[0]),990);
   chk('2c. notes not doubled',L[0].notes.split('WEDPLAN SHOW 2027').length-1,1); }
 
 R.section('3. Typed in by hand first: adopted, not doubled');

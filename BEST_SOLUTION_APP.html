@@ -557,7 +557,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v116';
+const APP_VERSION='v117';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -3138,6 +3138,14 @@ function applyOneTimeUpdates(d){
   if(!d._applied['stock_count_dec23_v116']){
     try{ if(stockCountDec23V116(d).done)d._applied['stock_count_dec23_v116']=true; }
     catch(e){ console.error('stock_count_dec23_v116',e); }
+  }
+
+  // v117 (Froggy, Dec 22 and Dec 23 2026: "It's paid"): the WedPlan Madison booth, $990.
+  // The card was declined Dec 18, then it went through. No receipt seen, so the date is the
+  // day he first said it was paid. A payment he already logged himself is never doubled.
+  if(!d._applied['wedplan_paid_v117']){
+    try{ if(wedplanPaidV117(d).done)d._applied['wedplan_paid_v117']=true; }
+    catch(e){ console.error('wedplan_paid_v117',e); }
   }
 
   // Supplier debt is a list of invoices. This is shape driven and idempotent,
@@ -8321,6 +8329,22 @@ function wedplanMadison2027V111(d){
   if(sh.confirmed===false)sh.confirmed=true;
   if((sh.notes||'').indexOf('WEDPLAN SHOW 2027')<0)sh.notes=(sh.notes?sh.notes+' ':'')+WEDPLAN_V111_NOTE;
   return 'updated';
+}
+// v117: see the wedplan_paid_v117 note in applyOneTimeUpdates.
+function wedplanPaidV117(d){
+  const sh=(d.shows||[]).find(s=>s&&!s.passed&&s.startDate==='2027-01-09'&&/wed\s*plan/i.test((s.name||'')+' '+(s.notes||'')));
+  if(!sh)return {done:false,reason:'show not on this device yet'};
+  const bp=sh.boothPayments=Array.isArray(sh.boothPayments)?sh.boothPayments:[], cents=x=>Math.round((parseFloat(x)||0)*100);
+  const owed=cents(sh.boothCost)-bp.reduce((t,x)=>t+cents(x&&x.amount),0);
+  const add=owed>0&&!bp.some(x=>x&&x.id==='bp_wedplan2027_paid');
+  if(add)bp.push({id:'bp_wedplan2027_paid',amount:owed/100,date:'2026-12-22',note:'Booth paid in full (Froggy). Logged on the day he said it was paid; receipt and exact charge date not on file.'});
+  if(sh.booking){ sh.booking.status='booked, paid in full'; sh.booking.balance=0; sh.booking.depositPaid=sh.booking.total;
+    if(Array.isArray(sh.booking.todo))sh.booking.todo=sh.booking.todo.filter(x=>!/booth fee/i.test((x&&x.what)||'')); }
+  sh.notes=(sh.notes||'')
+    .replace('PAYMENT NOT RECORDED: the organizer reported the card was declined on Dec 18 2026. When the charge goes through, log it under Booth Payments with the real date.','PAID IN FULL (Froggy, Dec 22 2026). The card was declined on Dec 18, then it went through.')
+    .replace('(1) get the $990 paid and log it. (2) Paid invoice','Paid invoice');
+  if(add)auditState(d).log.push({ts:new Date().toISOString(),showId:sh.id,show:sh.name,type:'money',msg:'WedPlan Madison booth logged as paid in full, $'+(owed/100)+' (v117, from Froggy).'});
+  return {done:true,added:add?owed/100:0};
 }
 // v116: see the stock_count_dec23_v116 note in applyOneTimeUpdates.
 const STOCK_COUNT_DEC23={at:'2026-12-24T04:46:00.000Z',

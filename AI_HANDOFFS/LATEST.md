@@ -1,6 +1,8 @@
 # LATEST
 
-**NEWEST: [v116 Stock buckets + Dec 23 count, Dec 24 2026](2026-12-24-v116-stock-buckets.md)** (Stock now has Garage, Truck, TJ, Batman, Martone and a Final tally; on hand 1,117 loose bottles + 25 sets; Martone owes C5-S 194, C5-L 81 in refills; applies when merged)
+**NEWEST: [v117 WedPlan Madison booth paid, Dec 24 2026](2026-12-24-v117-wedplan-paid.md)** ($990 logged, dated Dec 22; receipt not on file)
+
+**Before that: [v116 Stock buckets + Dec 23 count, Dec 24 2026](2026-12-24-v116-stock-buckets.md)** (Stock now has Garage, Truck, TJ, Batman, Martone and a Final tally; on hand 1,117 loose bottles + 25 sets; Martone owes C5-S 194, C5-L 81 in refills; applies when merged)
 
 **Previous: [v115 Holiday Faire at the Square Sunday final count, Dec 20 2026](2026-12-20-v115-faire-square-day2.md)** (Sun final 32oz 20, 16oz 19, 8oz 36, 2oz 41, C5-S 56, C5-L 24, SET 16; Sunday $80 cash + $110 Square; weekend 37 units, $650 collected vs $634 of product; show NOT ended, leftover destination is Froggy's pick)
 
