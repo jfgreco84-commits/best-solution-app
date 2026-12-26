@@ -557,7 +557,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v118';
+const APP_VERSION='v119';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -3261,17 +3261,11 @@ function renderCur(){
   updateSupplyBadge();
   try{ renderAuditBar(); }catch(e){}
 }
+// Oct 19: no count badge on the bottom nav (Froggy's call). Low supplies
+// still show inside Stock > Supplies. This only clears any old badge.
 function updateSupplyBadge(){
-  const sup=S.supplies||[];
-  const lowCnt=sup.filter(s=>s.qty<=s.low&&s.low>0).length;
-  const nb=$$('nb-stock');if(!nb)return; // v79: Supplies lives inside Stock
-  const existing=nb.querySelector('.nb-badge');
-  if(lowCnt>0){
-    if(existing)existing.textContent=lowCnt;
-    else{const b=document.createElement('span');b.className='nb-badge';b.textContent=lowCnt;nb.appendChild(b);}
-  } else {
-    if(existing)existing.remove();
-  }
+  const nb=$$('nb-stock');if(!nb)return;
+  nb.querySelectorAll('.nb-badge').forEach(b=>b.remove());
 }
 
 // ===================================================
@@ -12223,6 +12217,12 @@ async function cloudInit(){
     if(session&&session.user){_cloudUser=session.user;setSync('syncing');await cloudHydrate();renderCur();}
   }catch(e){console.warn('cloudInit',e);}
 }
+// Supabase surfaces a dropped connection as the browser's raw "Failed to fetch" (Safari: "Load failed").
+function authErrMsg(e,fallback){
+  const m=String((e&&e.message)||'');
+  if(/failed to fetch|load failed|networkerror|network request failed/i.test(m))return 'No connection to the cloud. Check your signal and try again. Your data on this phone is safe.';
+  return m||fallback;
+}
 async function cloudSignIn(){
   if(!sb){toast('Cloud sync unavailable - no connection');return;}
   const email=($$('cl_email').value||'').trim();
@@ -12231,14 +12231,14 @@ async function cloudSignIn(){
   const btn=$$('cl_btn');if(btn){btn.disabled=true;btn.textContent='SIGNING IN…';}
   try{
     const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
-    if(error){toast(error.message||'Sign in failed');if(btn){btn.disabled=false;btn.textContent='SIGN IN';}return;}
+    if(error){toast(authErrMsg(error,'Sign in failed'));if(btn){btn.disabled=false;btn.textContent='SIGN IN';}return;}
     _cloudUser=data.user;
     toast('✅ Signed in');
     setSync('syncing');
     await cloudHydrate();
     rSettings();
     toast('✅ Cloud sync on');
-  }catch(e){toast('Sign in failed');if(btn){btn.disabled=false;btn.textContent='SIGN IN';}}
+  }catch(e){toast(authErrMsg(e,'Sign in failed'));if(btn){btn.disabled=false;btn.textContent='SIGN IN';}}
 }
 async function cloudSignUp(){
   if(!sb){toast('Cloud sync unavailable - no connection');return;}
@@ -12248,14 +12248,14 @@ async function cloudSignUp(){
   if(pass.length<6){toast('Password must be at least 6 characters');return;}
   try{
     const{data,error}=await sb.auth.signUp({email,password:pass});
-    if(error){toast(error.message||'Sign up failed');return;}
+    if(error){toast(authErrMsg(error,'Sign up failed'));return;}
     if(data&&data.session&&data.user){
       _cloudUser=data.user; toast('✅ Account created'); setSync('syncing');
       await cloudHydrate(); rSettings(); toast('✅ Cloud sync on — this device\'s data is now backed up');
     } else {
       toast('✅ Account created — check your email to confirm, then tap Sign In');
     }
-  }catch(e){toast('Sign up failed');}
+  }catch(e){toast(authErrMsg(e,'Sign up failed'));}
 }
 async function cloudSignOut(){
   try{if(sb)await sb.auth.signOut();}catch(e){}
@@ -14721,6 +14721,30 @@ function pkgResolve(st,sel){
       : 'no record matched'};
 }
 
+/* Field write policy shared by pkgPlan (preview) and pkgExecute (real write),
+   so the two can never disagree about what a package will do to an existing
+   record:
+     - A blank incoming value (null/undefined/'') never overwrites a filled
+       existing one. A sparse handoff can only add detail, never erase it.
+     - notes append rather than replace, and a note already present (or a
+       duplicate of the incoming text) is not added again.
+   This only applies to UPDATING an existing show. Creating a new one writes
+   every field the package supplies — there is nothing yet to protect. */
+function pkgIsBlank(v){return v==null||v==='';}
+function pkgFieldOutcome(existing,incoming,key){
+  if(key==='notes'){
+    const inc=String(incoming||'').trim();
+    if(!inc)return {write:false};
+    const cur=String(existing||'').trim();
+    if(!cur)return {write:true,value:inc};
+    if(cur===inc||cur.indexOf(inc)>=0)return {write:false};
+    return {write:true,value:cur+'\n'+inc};
+  }
+  if(pkgIsBlank(incoming)&&!pkgIsBlank(existing))return {write:false};
+  if(JSON.stringify(existing)===JSON.stringify(incoming))return {write:false};
+  return {write:true,value:incoming};
+}
+
 /* ---- Build the plan. READ ONLY. Touches nothing, allocates no ids, and is
    safe to run as many times as the owner likes. ---- */
 function pkgPlan(pkg,st){
@@ -14803,12 +14827,16 @@ function pkgPlan(pkg,st){
       rec.action='update';
       rec.target=sh;
       if(r.mode==='name-drift')rec.notes.push('DATE DRIFT: '+r.how+'. Matched on name alone. Check this is the right record before applying.');
-      // Field changes: only fields the package names, and only when different.
+      // Field changes: only fields the package names, and only when the
+      // shared write policy (see pkgFieldOutcome) says this actually writes
+      // something — a blank field skipped here must also be skipped by
+      // pkgExecute, or the preview would promise a change that never lands.
       Object.keys(op.show||{}).forEach(k=>{
         if(k==='name'&&op.keepExistingName)return;
-        const before=sh[k], after=(op.show||{})[k];
-        if(JSON.stringify(before)===JSON.stringify(after))return;
-        rec.changes.push({field:k,before:pkgFmtVal(before),after:pkgFmtVal(after)});
+        const before=sh[k];
+        const outcome=pkgFieldOutcome(before,(op.show||{})[k],k);
+        if(!outcome.write)return;
+        rec.changes.push({field:k,before:pkgFmtVal(before),after:pkgFmtVal(outcome.value)});
       });
       (op.boothPayments||[]).forEach(p=>{
         const dup=(sh.boothPayments||[]).find(x=>pkgSamePayment(x,p));
@@ -14933,7 +14961,11 @@ function pkgExecute(pkg,plan,state){
       }else{
         sh=r.hits[0];
         const base=op.show||{};
-        Object.keys(base).forEach(k=>{ if(k==='name'&&op.keepExistingName)return; sh[k]=base[k]; });
+        Object.keys(base).forEach(k=>{
+          if(k==='name'&&op.keepExistingName)return;
+          const outcome=pkgFieldOutcome(sh[k],base[k],k);
+          if(outcome.write)sh[k]=outcome.value;
+        });
         res.push({tag:rec.tag,status:'updated',id:sh.id,detail:sh.name+' ('+(sh.startDate||'no date')+')'});
       }
       sh.boothPayments=sh.boothPayments||[];
