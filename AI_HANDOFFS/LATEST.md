@@ -1,8 +1,10 @@
 # LATEST
 
-**NEWEST: [v118 Batman cost and sell totals, Martone in Everything, Dec 24 2026](2026-12-24-v118-batman-money.md)** (display only)
+**NEWEST: [v119 four leftover fixes finished, Dec 26 2026](2026-12-26-v119-leftover-fixes.md)** (blank package fields never erase; no red number on Stock; plain sign-in errors; two stale tests repaired)
 
-**Before that: [v117 WedPlan Madison booth paid, Dec 24 2026](2026-12-24-v117-wedplan-paid.md)** ($990 logged, dated Dec 22; receipt not on file)
+**Before that: [v118 Batman cost and sell totals, Martone in Everything, Dec 24 2026](2026-12-24-v118-batman-money.md)** (display only)
+
+**Previous: [v117 WedPlan Madison booth paid, Dec 24 2026](2026-12-24-v117-wedplan-paid.md)** ($990 logged, dated Dec 22; receipt not on file)
 
 **Previous: [v116 Stock buckets + Dec 23 count, Dec 24 2026](2026-12-24-v116-stock-buckets.md)** (Stock now has Garage, Truck, TJ, Batman, Martone and a Final tally; on hand 1,117 loose bottles + 25 sets; Martone owes C5-S 194, C5-L 81 in refills; applies when merged)
 
