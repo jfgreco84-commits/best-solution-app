@@ -1,6 +1,8 @@
 # LATEST
 
-**NEWEST: [v119 four leftover fixes finished, Dec 26 2026](2026-12-26-v119-leftover-fixes.md)** (blank package fields never erase; no red number on Stock; plain sign-in errors; two stale tests repaired)
+**NEWEST: [v120 Dec 28 website order and Square fee back to 3%, Dec 28 2026](2026-12-28-v120-order-and-square-fee.md)** ($50 Square, 32oz + C5-S off the garage, postage not entered; fee 0% → 3%; applies when merged)
+
+**Before that: [v119 four leftover fixes finished, Dec 26 2026](2026-12-26-v119-leftover-fixes.md)** (blank package fields never erase; no red number on Stock; plain sign-in errors; two stale tests repaired)
 
 **Before that: [v118 Batman cost and sell totals, Martone in Everything, Dec 24 2026](2026-12-24-v118-batman-money.md)** (display only)
 

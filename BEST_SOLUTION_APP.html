@@ -557,7 +557,7 @@ const SKUS=[
 // behaviour changes. Module build tags (e.g. BX_BUILD.featureBuild) are
 // separate and must never be conflated with it. A ?v=NN on the page URL is
 // a browser cache-buster and is neither of these.
-const APP_VERSION='v119';
+const APP_VERSION='v120';
 const PAY_RULES_FROM='2026-10-17'; // v80 pay rules start with this show date (see repCommRate)
 // Cranberry Fest 2026 show-only prices (v42). Only that show's snapshot uses them.
 const CRANBERRY_PRICES_2026={'32oz':30.00,'16oz':25.00,'8oz':20.00,'2oz':12.50,c5s:12.50,c5l:25.00};
@@ -3146,6 +3146,14 @@ function applyOneTimeUpdates(d){
   if(!d._applied['wedplan_paid_v117']){
     try{ if(wedplanPaidV117(d).done)d._applied['wedplan_paid_v117']=true; }
     catch(e){ console.error('wedplan_paid_v117',e); }
+  }
+
+  // v120 (Froggy, Dec 28 2026: "Add the $50 order and put Square fees back to 3%").
+  // The website order paid by card Dec 28, off the garage shelf, and the Square fee that was set
+  // to 0% on Oct 23. An order he typed in himself is never doubled; a fee he set himself is kept.
+  if(!d._applied['dec28_order_fee_v120']){
+    try{ dec28OrderFeeV120(d); d._applied['dec28_order_fee_v120']=true; }
+    catch(e){ console.error('dec28_order_fee_v120',e); }
   }
 
   // Supplier debt is a list of invoices. This is shape driven and idempotent,
@@ -8327,6 +8335,24 @@ function wedplanMadison2027V111(d){
   if(sh.confirmed===false)sh.confirmed=true;
   if((sh.notes||'').indexOf('WEDPLAN SHOW 2027')<0)sh.notes=(sh.notes?sh.notes+' ':'')+WEDPLAN_V111_NOTE;
   return 'updated';
+}
+// v120: see the dec28_order_fee_v120 note in applyOneTimeUpdates.
+function dec28OrderFeeV120(d){
+  d.settings=d.settings||{}; d.inventory=d.inventory||{};
+  if(!Array.isArray(d.settings.onlineSales))d.settings.onlineSales=[];
+  const L=d.settings.onlineSales, id='ol_2026_12_28_web', out={order:false,fee:false};
+  const has=(x,k)=>(Array.isArray(x.items)?x.items:(x.sku?[{sku:x.sku,qty:1}]:[])).some(i=>i&&i.sku===k);
+  const dup=L.some(x=>x&&(x.id===id||(Math.abs((parseFloat(x.amount)||0)-50)<0.005&&String(x.date||'')>='2026-12-27'&&String(x.date||'')<='2027-01-05'&&has(x,'32oz')&&has(x,'c5s'))));
+  if(!dup){
+    L.push({id,date:'2026-12-28',items:[{sku:'32oz',qty:1},{sku:'c5s',qty:1}],amount:50,postage:0,
+      buyer:'Website order, Cherry Hill NJ',method:'Square',
+      note:'bestsolutionpolish.com order, paid by card through Square. $50, free shipping to the buyer. 32oz + C5-S. Postage you paid not entered yet: tap ✏️ to add it.'});
+    ['32oz','c5s'].forEach(k=>{ d.inventory[k]=(parseInt(d.inventory[k])||0)-1; });
+    try{ _garageWhy='📮 Website order, Cherry Hill NJ (v120)'; }catch(e){}
+    out.order=true;
+  }
+  if(!(parseFloat(d.settings.sqFee)>0)){ d.settings.sqFee=0.03; out.fee=true; }
+  return out;
 }
 // v117: see the wedplan_paid_v117 note in applyOneTimeUpdates.
 function wedplanPaidV117(d){
